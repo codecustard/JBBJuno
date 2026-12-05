@@ -1,41 +1,59 @@
 <h1 align="center">jbbjuno</h1>
 
 <p align="center">
-  <strong>Would you like to keep using Juno after its maintainers moved on?<br />Then you will love this fork, because that is exactly what it is for.</strong>
+  <strong>From "deprecated" to "still builds on my machine".</strong><br />
+  The Complete Juno Fork · $0.00
 </p>
 
 <p align="center">
   <a href="https://github.com/codecustard/jbbjuno"><img src="https://img.shields.io/github/last-commit/codecustard/jbbjuno/main?commit&style=flat-square" alt="Last Commit" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" alt="MIT License" /></a>
   <a href="https://github.com/junobuild/juno"><img src="https://img.shields.io/badge/fork%20of-junobuild%2Fjuno-lightgrey?style=flat-square" alt="Fork of junobuild/juno" /></a>
+  <img src="https://img.shields.io/badge/price-%240.00-brightgreen?style=flat-square" alt="Price: $0.00" />
 </p>
 
 > [!IMPORTANT]
-> **Please read this first. It will save you time.**
+> **The fine print. This README is written like an infomercial. This box is not.**
 >
-> - This is an **unofficial community fork** of [junobuild/juno](https://github.com/junobuild/juno). It is not affiliated with or endorsed by the Juno team.
+> - This is an **unofficial community fork** of [junobuild/juno](https://github.com/junobuild/juno). Not affiliated with or endorsed by the Juno team.
 > - Upstream has marked Juno **deprecated and no longer maintained**, and advises against new projects on it. For anything you cannot afford to lose, that advice still stands.
-> - This fork is kept going on a **best-effort** basis: keep the code building, keep the README useful, fix what we can. No roadmap. No promises.
-> - The hosted Console, the docs site, the npm packages and the Docker images all belong to upstream. This fork does not control them. See [What still works](#-what-still-works).
+> - This fork is **best effort**: keep the code building, keep this page true, fix what I can. No roadmap. No promises.
+> - The hosted Console, the docs site, the npm packages and the Docker images belong to upstream. This fork does not control them. See [What still works?](#what-still-works)
 
-Thank you for being here. Whether you have a Juno project already running or you just want to learn how it works, everything below is written so you can get going today.
+###### THE OFFER
 
-## ⭐️ What is Juno?
+## Do you want to keep using Juno?
+
+I do. So I forked it.
+
+The maintainers moved on. The code is still good. It is MIT licensed. It is yours forever.
+
+No subscription. No upsell. No account needed to try it. No catch.
+
+One fork. One README. One honest table of what still works.
+
+**Regular price: $0.00. Today only: $0.00.** [Start the walkthrough →](#from-zero-to-deployed--5-lessons--000)
+
+###### THE PRODUCT
+
+## What do you actually get?
 
 Juno is a platform for hosting static websites, building web applications, and running serverless functions, with the privacy and control of self-hosting.
 
-Each project runs in its own WASM container (a "Satellite") that you own and control. Think **Vercel + Firebase + self-hosting** in one place.
+Every project runs in its own WASM container, called a Satellite. You own it. You control it. Think **Vercel + Firebase + self-hosting**. In one place.
 
-What you get, with the upstream docs for each:
+No servers to manage. No infrastructure to babysit. No third party holding your data.
 
-- 🔑 Authentication [[Docs](https://juno.build/docs/build/authentication)]
-- 📦 Datastore [[Docs](https://juno.build/docs/build/datastore)]
-- 📂 File Storage [[Docs](https://juno.build/docs/build/storage)]
-- 🌐 Hosting [[Docs](https://juno.build/docs/build/hosting)]
-- ⚙️ Serverless Functions [[Docs](https://juno.build/docs/build/functions)]
-- 📊 Analytics [[Docs](https://juno.build/docs/build/analytics)]
-- 👀 Monitoring [[Docs](https://juno.build/docs/management/monitoring)]
-- 💾 Snapshots [[Docs](https://juno.build/docs/management/snapshots)]
+**8 services · 6 modules · 1 license · 0 servers · $0.00**
+
+- 🔑 Authentication · [Read the docs →](https://juno.build/docs/build/authentication)
+- 📦 Datastore · [Read the docs →](https://juno.build/docs/build/datastore)
+- 📂 File Storage · [Read the docs →](https://juno.build/docs/build/storage)
+- 🌐 Hosting · [Read the docs →](https://juno.build/docs/build/hosting)
+- ⚙️ Serverless Functions · [Read the docs →](https://juno.build/docs/build/functions)
+- 📊 Analytics · [Read the docs →](https://juno.build/docs/build/analytics)
+- 👀 Monitoring · [Read the docs →](https://juno.build/docs/management/monitoring)
+- 💾 Snapshots · [Read the docs →](https://juno.build/docs/management/snapshots)
 
 <br />
 
@@ -43,11 +61,15 @@ What you get, with the upstream docs for each:
 
 <br />
 
-## 🎓 The complete "use Juno today" walkthrough
+###### THE COURSE
 
-Five short steps. You can stop after any of them and still have learned something useful.
+## From zero to deployed · 5 lessons · $0.00
 
-### 1. Scaffold a project
+Real commands. Real code. Stop after any lesson and you still learned something.
+
+### Lesson 1 · Scaffold a project · $0.00
+
+One command. Pick your package manager.
 
 ```bash
 # with npm
@@ -58,18 +80,20 @@ pnpm create juno
 yarn create juno
 ```
 
-### 2. Run everything locally
+### Lesson 2 · Run it all on your own machine · $0.00
 
-You do not need an account to try Juno. The [emulator](https://github.com/junobuild/juno-docker) gives you a full production-like environment on your own machine, using Docker or Podman.
+No account. No sign-up. No cloud bill. The [emulator](https://github.com/junobuild/juno-docker) is a full production-like environment that runs locally with Docker or Podman.
 
 ```bash
 npm i -g @junobuild/cli
 juno emulator start
 ```
 
-More detail → [Local development docs](https://juno.build/docs/guides/local-development)
+[See the local development guide →](https://juno.build/docs/guides/local-development)
 
-### 3. Store your first document
+### Lesson 3 · Store your first document · $0.00
+
+Two imports. One call. Data saved.
 
 ```typescript
 // Initialize Juno
@@ -87,9 +111,9 @@ await setDoc({
 });
 ```
 
-### 4. Write a serverless function
+### Lesson 4 · Write a serverless function · $0.00
 
-In TypeScript or Rust, deployed to your own container.
+But wait. There is a backend too. TypeScript or Rust, your choice, deployed to your own container.
 
 **TypeScript:**
 
@@ -116,7 +140,9 @@ fn hello(name: String) -> String {
 }
 ```
 
-### 5. Deploy
+### Lesson 5 · Deploy · $0.00
+
+Two commands. Frontend and functions. Done.
 
 ```bash
 # Deploy your frontend
@@ -126,26 +152,17 @@ juno hosting deploy
 juno functions publish
 ```
 
-Or wire it into GitHub Actions → [CI/CD guide](https://juno.build/docs/guides/github-actions)
+Deploying targets a Satellite, and the hosted side of that is upstream's. Read [What still works?](#what-still-works) before you count on it.
 
-## 🧭 What still works
+[Set up GitHub Actions →](https://juno.build/docs/guides/github-actions)
 
-An honest map, so you know what you are standing on.
+###### THE BUNDLE
 
-| Piece                                     | Who runs it | What that means for you                                                                                                    |
-| ----------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| This repository (Console, modules, tests) | This fork   | Code stays here under MIT. You can read it, build it and run it locally.                                                   |
-| Your existing Satellites                  | You         | They are your containers. Upstream going quiet does not hand them to anyone else.                                          |
-| Docs at [juno.build](https://juno.build)  | Upstream    | Still the best reference. The source is in [junobuild/docs](https://github.com/junobuild/docs) if the site ever goes away. |
-| Hosted Console                            | Upstream    | May change or close without notice. Do not assume new sign-ups keep working.                                               |
-| `@junobuild/*` npm packages and CLI       | Upstream    | Published versions should stay installable. Do not count on new releases.                                                  |
-| Emulator Docker images                    | Upstream    | Same story: existing images should keep working. Do not count on updates.                                                  |
+## Want everything at once?
 
-If something in this table is out of date, please open an issue. That is one of the most helpful things you can do here.
+One clone. The whole codebase. Console, Satellite, Mission Control, Orbiter, Observatory, Sputnik, and the tests.
 
-## 🛠️ Run this repository locally
-
-Would you like to see how the Console and the modules work under the hood? You need [Node.js](https://nodejs.org/en), [Rust and Cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html), and Docker.
+You need [Node.js](https://nodejs.org/en), [Rust and Cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html), and Docker.
 
 ```bash
 git clone https://github.com/codecustard/jbbjuno
@@ -153,7 +170,7 @@ cd jbbjuno
 npm run bootstrap:ci
 ```
 
-Then, in two terminals:
+Then two terminals:
 
 ```bash
 # 1. the local emulator
@@ -163,27 +180,56 @@ npm run emulator
 npm run dev
 ```
 
-Both support live reload. Building the modules, the extra tools they need, and testing with a sample app are covered in [HACKING.md](HACKING.md).
+Live reload on both. Building the modules, the extra tools, and testing with a sample app: [Read HACKING.md →](HACKING.md)
 
-## 🤝 How this fork is looked after
+###### THE HONEST PART
 
-- **Goal:** the code keeps building and this page keeps telling the truth.
+## What still works?
+
+Every infomercial skips this slide. This one does not.
+
+| Piece                                     | Who runs it | What that means for you                                                                                                    |
+| ----------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
+| This repository (Console, modules, tests) | This fork   | Code stays here under MIT. Read it, build it, run it locally.                                                              |
+| Your existing Satellites                  | You         | They are your containers. Upstream going quiet does not hand them to anyone else.                                          |
+| Docs at [juno.build](https://juno.build)  | Upstream    | Still the best reference. The source is in [junobuild/docs](https://github.com/junobuild/docs) if the site ever goes away. |
+| Hosted Console                            | Upstream    | May change or close without notice. Do not assume new sign-ups keep working.                                               |
+| `@junobuild/*` npm packages and CLI       | Upstream    | Published versions should stay installable. Do not count on new releases.                                                  |
+| Emulator Docker images                    | Upstream    | Same story: existing images should keep working. Do not count on updates.                                                  |
+
+Something in this table out of date? [Open an issue →](https://github.com/codecustard/jbbjuno/issues)
+
+Not hosting advice.
+
+###### THE GUARANTEE
+
+## Is there a guarantee?
+
+No.
+
+Here is what there is instead:
+
+- **The goal:** the code keeps building and this page keeps telling the truth.
 - **Welcome:** bug reports, dependency bumps, fixes, and docs that help the next person.
-- **Not planned:** new features, a hosted service, or anything that needs a team.
-- **Still active upstream?** If the original maintainers pick Juno back up, use theirs. This fork will say so at the top.
+- **Not included:** new features, a hosted service, a support line, or a team.
+- **If upstream comes back:** use theirs. This page will say so at the top.
 
-## 💁‍♂️ Links & resources
+###### MORE
 
-- [Guides & Examples](https://juno.build/docs/category/guides-and-examples) for step-by-step tutorials and sample code.
-- [Documentation](https://juno.build) for everything in depth.
-- [Showcase](https://juno.build/showcase) for live projects built with Juno.
-- [HACKING.md](HACKING.md) for developing Juno itself.
-- [Upstream repository](https://github.com/junobuild/juno) for history, issues and releases.
+## Still reading?
 
-## 🙏 Credits & license
+- [Guides & Examples →](https://juno.build/docs/category/guides-and-examples)
+- [Full documentation →](https://juno.build)
+- [Showcase of live projects →](https://juno.build/showcase)
+- [Developing Juno itself →](HACKING.md)
+- [The upstream repository →](https://github.com/junobuild/juno)
 
-Juno was created by [David Dal Busco](https://github.com/peterpeterparker) and the Juno contributors. Every good idea in this codebase is theirs, and we are grateful for it.
+###### CREDITS
+
+## Who actually built this?
+
+Not me. [David Dal Busco](https://github.com/peterpeterparker) and the Juno contributors did. Every good idea in this codebase is theirs.
 
 Released under the [MIT License](./LICENSE), same as upstream. The original copyright notice stays in place.
 
-Thank you for reading all the way to the end. You are awesome, and we hope this helps you build something today.
+[Get the code →](https://github.com/codecustard/jbbjuno)
