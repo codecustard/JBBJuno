@@ -2,7 +2,8 @@
 
 <p align="center">
   <strong>From "deprecated" to "still builds on my machine".</strong><br />
-  The Complete Juno Fork · $0.00
+  The Greatest Juno Fork Of All Time* · $0.00<br />
+  <sub>*Ranked #1 by the person who forked it. Nobody else voted.</sub>
 </p>
 
 <p align="center">
@@ -24,15 +25,15 @@
 
 ## Do you want to keep using Juno?
 
-I do. So I forked it.
+I do. So I forked it. One click. Best click of my entire life.
 
-The maintainers moved on. The code is still good. It is MIT licensed. It is yours forever.
+The maintainers moved on. The code is still good. Unbelievably good. It is MIT licensed. It is yours. Forever. Literally forever.
 
-No subscription. No upsell. No account needed to try it. No catch.
+No subscription. No upsell. No account needed to try it. No catch. Not even a small one.
 
-One fork. One README. One honest table of what still works.
+One fork. One README. One honest table of what still works. This is the single greatest README about a deprecated backend platform you will read today.
 
-**Regular price: $0.00. Today only: $0.00.** [Start the walkthrough →](#from-zero-to-deployed--5-lessons--000)
+**Regular price: $0.00. Today only: $0.00. You save 100% of nothing.** [Start the walkthrough →](#from-zero-to-deployed--5-lessons--000)
 
 ###### THE PRODUCT
 
@@ -40,9 +41,11 @@ One fork. One README. One honest table of what still works.
 
 Juno is a platform for hosting static websites, building web applications, and running serverless functions, with the privacy and control of self-hosting.
 
-Every project runs in its own WASM container, called a Satellite. You own it. You control it. Think **Vercel + Firebase + self-hosting**. In one place.
+Every project runs in its own WASM container, called a Satellite. You own it. You control it. Think **Vercel + Firebase + self-hosting**. In one place. At the same time.
 
-No servers to manage. No infrastructure to babysit. No third party holding your data.
+No servers to manage. Zero. Not one. I counted. No infrastructure to babysit. No third party holding your data.
+
+Eight. Entire. Services.
 
 **8 services · 6 modules · 1 license · 0 servers · $0.00**
 
@@ -65,11 +68,11 @@ No servers to manage. No infrastructure to babysit. No third party holding your 
 
 ## From zero to deployed · 5 lessons · $0.00
 
-Real commands. Real code. Stop after any lesson and you still learned something.
+Real commands. Real code. Five lessons that will change the way you look at this README. Stop after any one and you still learned something.
 
 ### Lesson 1 · Scaffold a project · $0.00
 
-One command. Pick your package manager.
+One command. Possibly the most powerful command on this entire page. Pick your package manager.
 
 ```bash
 # with npm
@@ -93,7 +96,7 @@ juno emulator start
 
 ### Lesson 3 · Store your first document · $0.00
 
-Two imports. One call. Data saved.
+Two imports. One call. Data saved. People have cried. (Me. Once. Unrelated.)
 
 ```typescript
 // Initialize Juno
@@ -113,7 +116,7 @@ await setDoc({
 
 ### Lesson 4 · Write a serverless function · $0.00
 
-But wait. There is a backend too. TypeScript or Rust, your choice, deployed to your own container.
+But wait. There is MORE. There is a whole backend. TypeScript or Rust, your choice, deployed to your own container.
 
 **TypeScript:**
 
@@ -142,7 +145,7 @@ fn hello(name: String) -> String {
 
 ### Lesson 5 · Deploy · $0.00
 
-Two commands. Frontend and functions. Done.
+Two commands. Frontend and functions. Done. That is it. That is the whole lesson.
 
 ```bash
 # Deploy your frontend
@@ -160,7 +163,7 @@ Deploying targets a Satellite, and the hosted side of that is upstream's. Read [
 
 ## Want everything at once?
 
-One clone. The whole codebase. Console, Satellite, Mission Control, Orbiter, Observatory, Sputnik, and the tests.
+The Everything Bundle · $0.00. Years of someone else's hard work. One clone. The whole codebase. Console, Satellite, Mission Control, Orbiter, Observatory, Sputnik, and the tests.
 
 You need [Node.js](https://nodejs.org/en), [Rust and Cargo](https://doc.rust-lang.org/cargo/getting-started/installation.html), and Docker.
 
@@ -186,7 +189,7 @@ Live reload on both. Building the modules, the extra tools, and testing with a s
 
 ## What still works?
 
-Every infomercial skips this slide. This one does not.
+Every infomercial skips this slide. This one does not. The most honest table in the history of forks. No exaggeration in the table itself.
 
 | Piece                                     | Who runs it | What that means for you                                                                                                    |
 | ----------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
@@ -205,7 +208,7 @@ Not hosting advice.
 
 ## Is there a guarantee?
 
-No.
+No. Absolutely not. The strongest non-guarantee in all of open source.
 
 Here is what there is instead:
 
@@ -218,6 +221,8 @@ Here is what there is instead:
 
 ## Still reading?
 
+Incredible. Almost nobody makes it this far. You are basically a maintainer now.
+
 - [Guides & Examples →](https://juno.build/docs/category/guides-and-examples)
 - [Full documentation →](https://juno.build)
 - [Showcase of live projects →](https://juno.build/showcase)
@@ -228,7 +233,7 @@ Here is what there is instead:
 
 ## Who actually built this?
 
-Not me. [David Dal Busco](https://github.com/peterpeterparker) and the Juno contributors did. Every good idea in this codebase is theirs.
+Not me. I pressed one button. [David Dal Busco](https://github.com/peterpeterparker) and the Juno contributors did. Every good idea in this codebase is theirs.
 
 Released under the [MIT License](./LICENSE), same as upstream. The original copyright notice stays in place.
 
