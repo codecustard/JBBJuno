@@ -2,7 +2,7 @@
 
 <p align="center">
   <strong>From "deprecated" to "still builds on my machine".</strong><br />
-  The Greatest Juno Fork Of All Time* · $0.00<br />
+  The Greatest Fork Of All Time* · $0.00<br />
   <sub>*Ranked #1 by the person who forked it. Nobody else voted.</sub>
 </p>
 
@@ -23,9 +23,9 @@
 
 ###### THE OFFER
 
-## Do you want to keep using Juno?
+## Juno got deprecated. Do you want jbbjuno?
 
-I do. So I forked it. One click. Best click of my entire life.
+I did. So I pressed Fork and named it jbbjuno. One click. Best click of my entire life.
 
 The maintainers moved on. The code is still good. Unbelievably good. It is MIT licensed. It is yours. Forever. Literally forever.
 
@@ -39,7 +39,7 @@ One fork. One README. One honest table of what still works. This is the single g
 
 ## What do you actually get?
 
-Juno is a platform for hosting static websites, building web applications, and running serverless functions, with the privacy and control of self-hosting.
+jbbjuno is Juno with a new name on the box: a platform for hosting static websites, building web applications, and running serverless functions, with the privacy and control of self-hosting.
 
 Every project runs in its own WASM container, called a Satellite. You own it. You control it. Think **Vercel + Firebase + self-hosting**. In one place. At the same time.
 
@@ -60,7 +60,7 @@ Eight. Entire. Services.
 
 <br />
 
-![A screenshot of the Juno Console](./src/frontend/static/images/console_screenshot.png)
+![A screenshot of the Console](./src/frontend/static/images/console_screenshot.png)
 
 <br />
 
@@ -69,6 +69,8 @@ Eight. Entire. Services.
 ## From zero to deployed · 5 lessons · $0.00
 
 Real commands. Real code. Five lessons that will change the way you look at this README. Stop after any one and you still learned something.
+
+One thing before you start. The name on the box is jbbjuno. The commands still say `juno`, because the CLI and the `@junobuild/*` packages are upstream's and keep their names. Same engine. New sticker.
 
 ### Lesson 1 · Scaffold a project · $0.00
 
@@ -99,7 +101,7 @@ juno emulator start
 Two imports. One call. Data saved. People have cried. (Me. Once. Unrelated.)
 
 ```typescript
-// Initialize Juno
+// Initialize your Satellite
 import { initSatellite } from '@junobuild/core';
 await initSatellite();
 
@@ -109,7 +111,7 @@ await setDoc({
 	collection: 'posts',
 	doc: {
 		key: 'my-post',
-		data: { title: 'Hello Juno!' }
+		data: { title: 'Hello jbbjuno!' }
 	}
 });
 ```
@@ -226,7 +228,7 @@ Incredible. Almost nobody makes it this far. You are basically a maintainer now.
 - [Guides & Examples →](https://juno.build/docs/category/guides-and-examples)
 - [Full documentation →](https://juno.build)
 - [Showcase of live projects →](https://juno.build/showcase)
-- [Developing Juno itself →](HACKING.md)
+- [Developing jbbjuno itself →](HACKING.md)
 - [The upstream repository →](https://github.com/junobuild/juno)
 
 ###### CREDITS
