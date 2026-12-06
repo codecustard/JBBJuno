@@ -1,6 +1,6 @@
 # Administration
 
-This document covers administrative tasks related to managing and maintaining Juno, including releasing crates and other essential operations.
+This document covers administrative tasks related to managing and maintaining jbbjuno (inherited from Juno), including releasing crates and other essential operations.
 
 ## Table of Contents
 

@@ -1,6 +1,6 @@
 # Hacking
 
-This document explains how to run [Juno](https://juno.build) locally.
+This document explains how to run jbbjuno locally. jbbjuno is an unofficial community fork of [Juno](https://juno.build), so the tooling, package names and commands below are still Juno's.
 
 ## Table of Contents
 
@@ -11,7 +11,7 @@ This document explains how to run [Juno](https://juno.build) locally.
 
 ## Local Development
 
-Before you begin developing and contributing to Juno, ensure the following tools are installed on your machine:
+Before you begin developing and contributing to jbbjuno, ensure the following tools are installed on your machine:
 
 - Node.js ([Website](https://nodejs.org/en))
 - Rust and Cargo ([Installation](https://doc.rust-lang.org/cargo/getting-started/installation.html))
@@ -22,8 +22,8 @@ Before you begin developing and contributing to Juno, ensure the following tools
 1. Clone the repository and install dependencies:
 
 ```bash
-git clone https://github.com/junobuild/juno
-cd juno
+git clone https://github.com/codecustard/jbbjuno
+cd jbbjuno
 npm run bootstrap:ci
 ```
 
@@ -90,7 +90,7 @@ cargo install wasi2ic
 
 ## Using a sample App for testing
 
-When developing features for Juno — especially for the Console — you may need to generate data, such as creating users or adding entries in a Satellite's datastore or storage.
+When developing features for jbbjuno — especially for the Console — you may need to generate data, such as creating users or adding entries in a Satellite's datastore or storage.
 
 You can achieve this by running a sample app locally, connecting it to a Satellite, and signing in as a user would normally do.
 

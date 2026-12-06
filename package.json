@@ -1,5 +1,5 @@
 {
-	"name": "@junobuild/juno",
+	"name": "jbbjuno-console",
 	"version": "0.0.79",
 	"private": true,
 	"author": "David Dal Busco <david@fluster.io>",
@@ -7,12 +7,12 @@
 	"type": "module",
 	"repository": {
 		"type": "git",
-		"url": "https://github.com/junobuild/juno"
+		"url": "https://github.com/codecustard/jbbjuno"
 	},
 	"bugs": {
-		"url": "https://github.com/junobuild/juno/issues"
+		"url": "https://github.com/codecustard/jbbjuno/issues"
 	},
-	"description": "Open-Source SDK for building apps",
+	"description": "jbbjuno: an unofficial, best-effort community fork of Juno",
 	"scripts": {
 		"build:subnets": "node scripts/cmc.subnets.mjs && npm run format",
 		"build:passkey:aaguids": "node scripts/passkey.aaguids.mjs && npm run format",
