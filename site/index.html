@@ -491,6 +491,30 @@
 						<li>Storage is bought for a set time and expires. Deploy again to renew.</li>
 						<li>Files only. Datastore, sign-in and functions stay in a Juno Satellite.</li>
 					</ul>
+					<h3 class="display" style="font-size: clamp(26px, 4.4vw, 40px); margin: 44px 0 14px">
+						And that is not all. There is also NEAR.
+					</h3>
+					<p>
+						Two extra hosts. In one fork. The same folder goes on NEAR as a web4 site, and this one
+						comes with an address: <code>name.near</code> is served at
+						<code>https://name.near.page</code>.
+					</p>
+					<div class="termbox">
+						<button class="copy" type="button">Copy</button>
+						<pre
+							class="term"
+						><span class="p">$</span> jbbjuno near deploy --account name.testnet --deploy-contract   <span class="c"># first time</span>
+<span class="p">$</span> jbbjuno near deploy --account name.testnet                     <span class="c"># after that</span></pre>
+					</div>
+					<ul class="plain">
+						<li>Nothing big to install. The upload tool is fetched the first time you run it.</li>
+						<li>It needs a NEAR account and its key, and it is paid from that account.</li>
+						<li>
+							<code>--deploy-contract</code> replaces whatever contract is on the account. Use an
+							account that exists only for the site.
+						</li>
+						<li>Files only, same as Walrus.</li>
+					</ul>
 				</div>
 			</section>
 
