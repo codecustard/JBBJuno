@@ -46,6 +46,8 @@ This one changes or removes things. Type "yes" to run it:
 
 ## Deploying to Walrus
 
+**New in 0.1.0 and not battle-tested:** it has only run against a stand-in for `site-builder`, never a real deploy. Try testnet first.
+
 Not a Juno feature. `jbbjuno walrus deploy` puts a built static site on [Walrus Sites](https://docs.wal.app) (Sui) by running Mysten's `site-builder` for you.
 
 ```bash
@@ -86,6 +88,8 @@ What to know:
 - **Viewing:** on mainnet, `wal.app` only serves sites with a SuiNS name. Testnet has no public portal; run one locally.
 
 ## Deploying to NEAR
+
+**New in 0.1.0 and not battle-tested:** it ran against the real tool and network up to the cost estimate, but has not completed a real deploy. Try testnet first.
 
 Not a Juno feature. `jbbjuno near deploy` puts a built static site on NEAR as a [web4](https://github.com/vgrichina/web4) site by running [`web4-deploy`](https://github.com/vgrichina/web4-deploy) (pinned to 0.8.0) through `npx`. The files go to NEARFS and the account's web4 contract is pointed at them.
 
