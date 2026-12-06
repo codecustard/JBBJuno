@@ -70,7 +70,7 @@ export const exportTransactions = async ({
 			type: 'text/csv'
 		}),
 		type: CSV_PICKER_OPTIONS,
-		filename: `Juno_Mission_Control_Transactions_${filenameTimestamp()}.csv`
+		filename: `jbbjuno_Mission_Control_Transactions_${filenameTimestamp()}.csv`
 	});
 };
 

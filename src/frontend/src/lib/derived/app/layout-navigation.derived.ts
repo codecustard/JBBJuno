@@ -5,7 +5,7 @@ import { metadataUiName } from '$lib/utils/metadata-ui.utils';
 import { nonNullish, notEmptyString } from '@dfinity/utils';
 import { derived, type Readable } from 'svelte/store';
 
-const JUNO_CONSOLE = 'Juno Console';
+const JUNO_CONSOLE = 'jbbjuno Console';
 
 export const layoutNavigationTitle: Readable<string> = derived(
 	[layoutNavigation, i18n, authSignedIn],

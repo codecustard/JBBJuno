@@ -28,7 +28,7 @@ export const exportTrackEvents = async (params: PageViewsParams): Promise<{ succ
 	try {
 		await executeExport<OrbiterDid.TrackEvent>({
 			params,
-			filename: `Juno_Analytics_Tracked_Events_${filenameTimestamp()}.zip`,
+			filename: `jbbjuno_Analytics_Tracked_Events_${filenameTimestamp()}.zip`,
 			fn
 		});
 
@@ -57,7 +57,7 @@ export const exportPageViews = async (params: PageViewsParams): Promise<{ succes
 	try {
 		await executeExport<OrbiterDid.PageView>({
 			params,
-			filename: `Juno_Analytics_Page_Views_${filenameTimestamp()}.zip`,
+			filename: `jbbjuno_Analytics_Page_Views_${filenameTimestamp()}.zip`,
 			fn
 		});
 

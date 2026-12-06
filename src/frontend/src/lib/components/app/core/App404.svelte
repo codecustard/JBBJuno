@@ -1,5 +1,5 @@
 <script lang="ts">
-	import IconJunoLogo from '$lib/components/icons/IconJunoLogo.svelte';
+	import IconJbbjunoLogo from '$lib/components/icons/IconJbbjunoLogo.svelte';
 	import ContainerCentered from '$lib/components/ui/ContainerCentered.svelte';
 	import { authSignedIn } from '$lib/derived/auth.derived';
 	import { i18n } from '$lib/stores/app/i18n.store';
@@ -7,7 +7,8 @@
 
 <ContainerCentered>
 	<p class="intro-404" role="presentation">
-		<span aria-hidden="true">4</span><IconJunoLogo size="7.6rem" /><span aria-hidden="true">4</span
+		<span aria-hidden="true">4</span><IconJbbjunoLogo size="7.6rem" /><span aria-hidden="true"
+			>4</span
 		><span class="visually-hidden">404</span>
 	</p>
 

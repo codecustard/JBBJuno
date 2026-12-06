@@ -48,7 +48,7 @@
 
 		if (REVOKED_CONTROLLERS.includes(principal)) {
 			toasts.error({
-				text: 'The controller intended for sign-in purposes has been revoked. Please update your Juno CLI!'
+				text: 'The controller intended for sign-in purposes has been revoked. Please update your CLI!'
 			});
 			return;
 		}
