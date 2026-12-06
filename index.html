@@ -518,6 +518,33 @@
 				</div>
 			</section>
 
+			<section class="dark" id="convert">
+				<div class="wrap">
+					<p class="label">One last thing · coming in 0.1.0</p>
+					<h2 class="display">Leaving the Internet Computer? Take your Motoko with you.</h2>
+					<p>
+						Operators are standing by. The operator is a language model. It reads your Motoko and
+						writes a first draft of the same contract for Sui or NEAR. You choose.
+					</p>
+					<div class="termbox">
+						<button class="copy" type="button">Copy</button>
+						<pre
+							class="term"
+						><span class="p">$</span> jbbjuno convert src/main.mo --to sui     <span class="c"># Sui Move</span>
+<span class="p">$</span> jbbjuno convert src/ --to near           <span class="c"># NEAR, in Rust</span></pre>
+					</div>
+					<ul class="plain">
+						<li>
+							<strong>The draft is a starting point, not a contract.</strong> A model wrote it.
+							Nobody compiled, tested or audited it.
+						</li>
+						<li>Every run writes a notes file listing what did not translate. Read it first.</li>
+						<li>It needs your own model, and it says where your code goes before sending it.</li>
+						<li>It never overwrites, compiles or deploys. It writes a new folder and stops.</li>
+					</ul>
+				</div>
+			</section>
+
 			<section id="honest">
 				<div class="wrap">
 					<p class="label">The honest part</p>
