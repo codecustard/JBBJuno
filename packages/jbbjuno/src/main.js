@@ -7,6 +7,7 @@
 import { askAI, pickProvider } from './ai.js';
 import { PASSTHROUGH, isDangerous, rejectReason } from './commands.js';
 import { findShortcut, shortcutsText } from './shortcuts.js';
+import { walrus } from './walrus.js';
 
 const BANNER = [
 	'jbbjuno · same engine, new sticker · $0.00',
@@ -15,6 +16,9 @@ const BANNER = [
 	'  jbbjuno <juno command>     the regular commands, passed straight to juno',
 	'  jbbjuno <shortcut>         a few fixed phrases, see: jbbjuno shortcuts',
 	'  jbbjuno <anything else>    ask in plain words; you approve before anything runs',
+	'',
+	'Extra, not part of juno:',
+	'  jbbjuno walrus deploy      put a built static site on Walrus Sites (Sui)',
 	''
 ].join('\n');
 
@@ -30,6 +34,12 @@ const HOW_TO_PLUG_IN = [
 const POLITE = new Set(['pls', 'plz', 'please', 'ai', 'ask']);
 
 const show = (args) => `jbbjuno ${args.join(' ')}`;
+
+// `walrus` is jbbjuno's own command. Everything else belongs to juno.
+const run = async ({ args, io, confirmed = false }) =>
+	args[0] === 'walrus'
+		? await walrus({ args: args.slice(1), io, confirmed })
+		: await io.runJuno(args);
 
 const askLayer = async ({ words, env, io }) => {
 	const sentence = (POLITE.has(words[0]?.toLowerCase()) ? words.slice(1) : words).join(' ').trim();
@@ -106,7 +116,7 @@ const askLayer = async ({ words, env, io }) => {
 		return 0;
 	}
 
-	return await io.runJuno(args);
+	return await run({ args, io, confirmed: true });
 };
 
 export const main = async ({ argv, env, io }) => {
@@ -127,7 +137,11 @@ export const main = async ({ argv, env, io }) => {
 
 	if (shortcut !== null) {
 		io.out(`→ ${show(shortcut)}`);
-		return await io.runJuno(shortcut);
+		return await run({ args: shortcut, io });
+	}
+
+	if (first === 'walrus') {
+		return await run({ args: argv, io });
 	}
 
 	// Real commands and bare flags go to juno untouched.

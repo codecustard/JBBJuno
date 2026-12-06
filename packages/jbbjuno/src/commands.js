@@ -63,6 +63,13 @@ export const COMMANDS = {
 	},
 	whoami: {
 		about: 'Display your current profile, access key, and links to your satellite.'
+	},
+	// Not a juno command: handled by jbbjuno itself (src/walrus.js).
+	walrus: {
+		about: 'Walrus Sites on Sui, a different host from Juno. Only when the request names Walrus.',
+		subs: {
+			deploy: 'Upload the built static site to Walrus Sites (testnet, 1 epoch).'
+		}
 	}
 };
 
@@ -106,7 +113,8 @@ const DANGER = new Set([
 	'snapshot restore',
 	'snapshot upload',
 	'stop',
-	'upgrade'
+	'upgrade',
+	'walrus deploy'
 ]);
 
 export const isDangerous = (args) => {
@@ -160,6 +168,10 @@ export const rejectReason = (args) => {
 		}
 
 		flags = afterSub;
+	}
+
+	if (cmd === 'walrus' && flags.length > 0) {
+		return 'I am not allowed to add options to a Walrus deploy';
 	}
 
 	for (let i = 0; i < flags.length; i++) {

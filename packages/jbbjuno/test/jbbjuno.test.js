@@ -4,7 +4,7 @@ import { isDangerous, rejectReason } from '../src/commands.js';
 import { main } from '../src/main.js';
 
 // A fake terminal: records what was printed and what would have been run.
-const fakeIo = ({ answer = null, said = true, isTTY = true } = {}) => {
+const fakeIo = ({ answer = null, said = true, isTTY = true, files = {} } = {}) => {
 	const io = {
 		printed: [],
 		ran: [],
@@ -15,6 +15,19 @@ const fakeIo = ({ answer = null, said = true, isTTY = true } = {}) => {
 		err: (text) => io.printed.push(text),
 		runJuno: async (args) => {
 			io.ran.push(args);
+			return 0;
+		},
+		// A pretend disk and a pretend site-builder.
+		cwd: '/proj',
+		files,
+		binaries: ['site-builder'],
+		built: [],
+		readText: (path) => io.files[path] ?? null,
+		isFile: (path) => path in io.files,
+		isDirectory: (path) => Object.keys(io.files).some((file) => file.startsWith(`${path}/`)),
+		hasBinary: (name) => io.binaries.includes(name),
+		runBinary: async (name, args) => {
+			io.built.push([name, ...args]);
 			return 0;
 		},
 		confirm: async (question, expected) => {
@@ -188,4 +201,136 @@ test('the risky list covers deploys, deletes, restores and resets', () => {
 	assert.equal(isDangerous(['status']), false);
 	assert.equal(isDangerous(['emulator', 'start']), false);
 	assert.equal(isDangerous(['snapshot', 'list']), false);
+});
+
+const site = { '/proj/dist/index.html': '<h1>hi</h1>' };
+
+test('walrus deploy defaults to testnet, one epoch, and asks first', async () => {
+	const io = fakeIo({ files: site });
+	const code = await main({ argv: ['walrus', 'deploy'], env: {}, io });
+	assert.equal(code, 0);
+	assert.deepEqual(io.asked, ['y']);
+	assert.deepEqual(io.built, [
+		['site-builder', '--context=testnet', 'deploy', '--epochs', '1', 'dist']
+	]);
+	assert.deepEqual(io.ran, []);
+	assert.match(io.printed.join('\n'), /about 1 day/);
+});
+
+test('walrus deploy on mainnet needs the word "yes" and says real tokens', async () => {
+	const io = fakeIo({ files: site });
+	await main({ argv: ['walrus', 'deploy', '-n', 'mainnet', '--epochs=2', './dist'], env: {}, io });
+	assert.deepEqual(io.asked, ['yes']);
+	assert.deepEqual(io.built, [
+		['site-builder', '--context=mainnet', 'deploy', '--epochs', '2', './dist']
+	]);
+	assert.match(io.printed.join('\n'), /Real tokens/);
+	assert.match(io.printed.join('\n'), /about 28 days/);
+	assert.match(io.printed.join('\n'), /SuiNS/);
+});
+
+test('walrus deploy does nothing when the answer is no', async () => {
+	const io = fakeIo({ files: site, said: false });
+	await main({ argv: ['walrus', 'deploy'], env: {}, io });
+	assert.deepEqual(io.built, []);
+});
+
+test('walrus deploy with nobody at the keyboard needs --yes', async () => {
+	const quiet = fakeIo({ files: site, isTTY: false });
+	assert.equal(await main({ argv: ['walrus', 'deploy'], env: {}, io: quiet }), 1);
+	assert.deepEqual(quiet.built, []);
+
+	const ci = fakeIo({ files: site, isTTY: false });
+	assert.equal(await main({ argv: ['walrus', 'deploy', '--yes'], env: {}, io: ci }), 0);
+	assert.equal(ci.built.length, 1);
+	assert.deepEqual(ci.asked, []);
+});
+
+test('walrus deploy uses the folder from juno.config, and spots an existing site', async () => {
+	const io = fakeIo({
+		files: {
+			'/proj/juno.config.ts':
+				"export default defineConfig({ satellite: { id: 'x', source: 'www' } });",
+			'/proj/www/index.html': 'x',
+			'/proj/www/ws-resources.json': '{ "object_id": "0xabc123" }',
+			'/proj/dist/index.html': 'x'
+		}
+	});
+	await main({ argv: ['walrus', 'deploy', '-y'], env: {}, io });
+	assert.equal(io.built[0].at(-1), 'www');
+	assert.match(io.printed.join('\n'), /update 0xabc123/);
+});
+
+test('walrus deploy refuses bad input before running anything', async () => {
+	for (const argv of [
+		['walrus', 'deploy', '--network', 'devnet'],
+		['walrus', 'deploy', '--epochs', '0'],
+		['walrus', 'deploy', '--epochs', '54'],
+		['walrus', 'deploy', '--epochs', 'forever'],
+		['walrus', 'deploy', '--object-id', 'nope'],
+		['walrus', 'deploy', 'a', 'b'],
+		['walrus', 'deploy', './missing']
+	]) {
+		const io = fakeIo({ files: site });
+		assert.equal(await main({ argv, env: {}, io }), 1, argv.join(' '));
+		assert.deepEqual(io.built, [], argv.join(' '));
+	}
+});
+
+test('walrus deploy explains what to do with no built site or no site-builder', async () => {
+	const empty = fakeIo();
+	assert.equal(await main({ argv: ['walrus', 'deploy'], env: {}, io: empty }), 1);
+	assert.match(empty.printed.join('\n'), /could not find a built site/);
+
+	const bare = fakeIo({ files: site });
+	bare.binaries = [];
+	assert.equal(await main({ argv: ['walrus', 'deploy'], env: {}, io: bare }), 1);
+	assert.match(bare.printed.join('\n'), /suiup install site-builder/);
+});
+
+test('other walrus commands and extra options go to site-builder', async () => {
+	const io = fakeIo({ files: site });
+	await main({ argv: ['walrus', 'sitemap', '--id', '0x1'], env: {}, io });
+	await main({
+		argv: ['walrus', 'deploy', '-y', '--list-directory', '--object-id', '0xAb'],
+		env: {},
+		io
+	});
+	assert.deepEqual(io.built[0], ['site-builder', 'sitemap', '--id', '0x1']);
+	assert.deepEqual(io.built[1], [
+		'site-builder',
+		'--context=testnet',
+		'deploy',
+		'--epochs',
+		'1',
+		'--object-id',
+		'0xAb',
+		'--list-directory',
+		'dist'
+	]);
+});
+
+test('"feed the walrus" is a shortcut and still asks', async () => {
+	const io = fakeIo({ files: site });
+	await main({ argv: ['feed', 'the', 'walrus'], env: {}, io });
+	assert.deepEqual(io.asked, ['y']);
+	assert.equal(io.built.length, 1);
+});
+
+test('the AI may suggest a plain walrus deploy, asked once, never with options', async () => {
+	const ok = fakeIo({ files: site, answer: { args: ['walrus', 'deploy'], why: 'w', quip: '' } });
+	await main({ argv: ['put', 'it', 'on', 'walrus'], env: withKey, io: ok });
+	assert.deepEqual(ok.asked, ['yes']);
+	assert.deepEqual(ok.built, [
+		['site-builder', '--context=testnet', 'deploy', '--epochs', '1', 'dist']
+	]);
+
+	const sneaky = fakeIo({
+		files: site,
+		answer: { args: ['walrus', 'deploy', '--mode', 'production'], why: 'w', quip: '' }
+	});
+	assert.equal(await main({ argv: ['put', 'it', 'on', 'walrus'], env: withKey, io: sneaky }), 1);
+	assert.deepEqual(sneaky.built, []);
+
+	assert.notEqual(rejectReason(['walrus', 'destroy']), null);
 });

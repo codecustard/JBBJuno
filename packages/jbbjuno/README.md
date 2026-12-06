@@ -1,6 +1,6 @@
 # jbbjuno (the command)
 
-The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, and a just-ask mode.
+The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, a just-ask mode, and deploys to Walrus Sites.
 
 ```bash
 npm i -g jbbjuno
@@ -17,17 +17,18 @@ jbbjuno hosting deploy
 
 **2. Shortcuts.** Fixed phrases. No AI. Each one is exactly one real command.
 
-| Say this               | It runs                  |
-| ---------------------- | ------------------------ |
-| `jbbjuno make werk`    | `juno emulator start`    |
-| `jbbjuno no more werk` | `juno emulator stop`     |
-| `jbbjuno ship it`      | `juno hosting deploy`    |
-| `jbbjuno ship brain`   | `juno functions publish` |
-| `jbbjuno wat`          | `juno status`            |
-| `jbbjuno who dis`      | `juno whoami`            |
-| `jbbjuno let me in`    | `juno login`             |
-| `jbbjuno open sesame`  | `juno open`              |
-| `jbbjuno save game`    | `juno snapshot create`   |
+| Say this                  | It runs                  |
+| ------------------------- | ------------------------ |
+| `jbbjuno make werk`       | `juno emulator start`    |
+| `jbbjuno no more werk`    | `juno emulator stop`     |
+| `jbbjuno ship it`         | `juno hosting deploy`    |
+| `jbbjuno ship brain`      | `juno functions publish` |
+| `jbbjuno wat`             | `juno status`            |
+| `jbbjuno who dis`         | `juno whoami`            |
+| `jbbjuno let me in`       | `juno login`             |
+| `jbbjuno open sesame`     | `juno open`              |
+| `jbbjuno save game`       | `juno snapshot create`   |
+| `jbbjuno feed the walrus` | `jbbjuno walrus deploy`  |
 
 `jbbjuno shortcuts` prints this list.
 
@@ -42,6 +43,47 @@ Because:      You want the site live.
 
 This one changes or removes things. Type "yes" to run it:
 ```
+
+## Deploying to Walrus
+
+Not a Juno feature. `jbbjuno walrus deploy` puts a built static site on [Walrus Sites](https://docs.wal.app) (Sui) by running Mysten's `site-builder` for you.
+
+```bash
+jbbjuno walrus deploy                    # testnet, 1 epoch
+jbbjuno walrus deploy ./dist -n mainnet -e 4
+jbbjuno walrus deploy --yes              # no question, for CI
+```
+
+| Option                  | Meaning                                                                                               |
+| ----------------------- | ----------------------------------------------------------------------------------------------------- |
+| `[directory]`           | The built site. Default: `source` from `juno.config`, then `build`, `dist`, `out`, `_site`, `public`. |
+| `-n, --network <name>`  | `testnet` (default) or `mainnet`.                                                                     |
+| `-e, --epochs <n\|max>` | How long to store it. Default `1`. An epoch is 1 day on testnet, 14 on mainnet. At most 53.           |
+| `--object-id <id>`      | Update this site. Normally read from `ws-resources.json` in the directory.                            |
+| `-y, --yes`             | Do not ask before spending.                                                                           |
+
+Any other option is handed to `site-builder deploy` as is. Other subcommands go straight through too: `jbbjuno walrus sitemap --id <OBJECT_ID>`, `jbbjuno walrus convert <OBJECT_ID>`.
+
+Before it runs, it prints the folder, network, storage time and the exact `site-builder` command, then asks. Mainnet needs the whole word `yes`. With no keyboard attached it refuses unless you pass `--yes`.
+
+What you need first:
+
+```bash
+curl -sSfL https://raw.githubusercontent.com/Mystenlabs/suiup/main/install.sh | sh
+suiup install site-builder@mainnet
+mkdir -p ~/.config/walrus
+curl https://raw.githubusercontent.com/MystenLabs/walrus-sites/refs/heads/testnet/sites-config.yaml \
+  -o ~/.config/walrus/sites-config.yaml
+```
+
+Plus the `walrus` CLI and a Sui wallet holding SUI (gas) and WAL (storage). See the [Walrus Sites docs](https://docs.wal.app/docs/sites/getting-started/using-the-site-builder).
+
+What to know:
+
+- **It spends tokens** from the wallet `site-builder` is configured with. jbbjuno never sees your keys.
+- **It expires** when the epochs run out. Deploy again to renew.
+- **Files only.** Datastore, auth and functions stay in your Juno Satellite, if you have one.
+- **Viewing:** on mainnet, `wal.app` only serves sites with a SuiNS name. Testnet has no public portal; run one locally.
 
 ## Plugging in the AI
 
@@ -58,7 +100,7 @@ Optional. Without it, layers 1 and 2 work exactly the same. Set one of:
 ## What the AI can and cannot do
 
 - **It only suggests.** Nothing runs until you say so. Deploys, deletes, restores, upgrades and stops need the whole word `yes`.
-- **It picks from a fixed list.** One real `juno` command and a short list of flags. `juno run` is never suggested, because it runs arbitrary scripts.
+- **It picks from a fixed list.** One real `juno` command and a short list of flags, or a plain `walrus deploy` with no options (testnet, 1 epoch). `juno run` is never suggested, because it runs arbitrary scripts.
 - **No keyboard, no run.** In CI or a pipe, the suggestion is printed and nothing else happens.
 - **What is sent:** your sentence and the list of commands. No files, no config, no environment.
 - **It can be wrong.** Read the command before you approve it.

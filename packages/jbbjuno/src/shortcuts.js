@@ -10,7 +10,8 @@ export const SHORTCUTS = [
 	{ say: ['who dis'], run: ['whoami'] },
 	{ say: ['let me in'], run: ['login'] },
 	{ say: ['open sesame'], run: ['open'] },
-	{ say: ['save game'], run: ['snapshot', 'create'] }
+	{ say: ['save game'], run: ['snapshot', 'create'] },
+	{ say: ['feed the walrus', 'ship to walrus'], run: ['walrus', 'deploy'] }
 ];
 
 const normalize = (words) =>
@@ -27,6 +28,7 @@ export const findShortcut = (words) => {
 };
 
 export const shortcutsText = () =>
-	SHORTCUTS.map(({ say, run }) => `  jbbjuno ${say[0].padEnd(14)} → juno ${run.join(' ')}`).join(
-		'\n'
-	);
+	SHORTCUTS.map(
+		({ say, run }) =>
+			`  jbbjuno ${say[0].padEnd(16)} → ${run[0] === 'walrus' ? 'jbbjuno' : 'juno'} ${run.join(' ')}`
+	).join('\n');

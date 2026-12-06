@@ -51,7 +51,7 @@ No servers to manage. Zero. Not one. I counted. No infrastructure to babysit. No
 
 Eight. Entire. Services.
 
-**8 services · 6 modules · 9 shortcuts · 1 license · 0 servers · $0.00**
+**8 services · 6 modules · 10 shortcuts · 1 license · 0 servers · $0.00**
 
 - 🔑 Authentication · [Read the docs →](https://juno.build/docs/build/authentication)
 - 📦 Datastore · [Read the docs →](https://juno.build/docs/build/datastore)
@@ -180,19 +180,20 @@ Then do not read one. The `jbbjuno` command works three ways. Three. In one comm
 
 **1. The regular way.** Every `juno` command, passed straight through. `jbbjuno hosting deploy`. Boring. Reliable.
 
-**2. The cheeky way.** Nine fixed phrases. No AI. Each one is exactly one real command.
+**2. The cheeky way.** Ten fixed phrases. No AI. Each one is exactly one real command.
 
-| Say this               | It runs                  |
-| ---------------------- | ------------------------ |
-| `jbbjuno make werk`    | `juno emulator start`    |
-| `jbbjuno no more werk` | `juno emulator stop`     |
-| `jbbjuno ship it`      | `juno hosting deploy`    |
-| `jbbjuno ship brain`   | `juno functions publish` |
-| `jbbjuno wat`          | `juno status`            |
-| `jbbjuno who dis`      | `juno whoami`            |
-| `jbbjuno let me in`    | `juno login`             |
-| `jbbjuno open sesame`  | `juno open`              |
-| `jbbjuno save game`    | `juno snapshot create`   |
+| Say this                  | It runs                  |
+| ------------------------- | ------------------------ |
+| `jbbjuno make werk`       | `juno emulator start`    |
+| `jbbjuno no more werk`    | `juno emulator stop`     |
+| `jbbjuno ship it`         | `juno hosting deploy`    |
+| `jbbjuno ship brain`      | `juno functions publish` |
+| `jbbjuno wat`             | `juno status`            |
+| `jbbjuno who dis`         | `juno whoami`            |
+| `jbbjuno let me in`       | `juno login`             |
+| `jbbjuno open sesame`     | `juno open`              |
+| `jbbjuno save game`       | `juno snapshot create`   |
+| `jbbjuno feed the walrus` | `jbbjuno walrus deploy`  |
 
 **3. The just-ask way.** Type anything else. A model answers with one real command. You see it. You approve it. Then it runs.
 
@@ -215,6 +216,33 @@ Now the part no infomercial tells you:
 - **It can be wrong.** Read the command before you approve it.
 
 [Read the full jbbjuno command guide →](./packages/jbbjuno/README.md)
+
+###### BUT WAIT
+
+## Hosting bill got scary? Feed the walrus.
+
+One more thing. Not in the original. Brand new. Exclusive to this fork.
+
+`jbbjuno walrus deploy` puts your built site on [Walrus Sites](https://docs.wal.app), the storage network on Sui. Same folder you would give to `juno hosting deploy`. Different planet.
+
+```bash
+# build your site first, then:
+jbbjuno walrus deploy                        # testnet, 1 epoch, asks before spending
+jbbjuno walrus deploy -n mainnet -e 4        # mainnet, about 56 days, asks for a full "yes"
+jbbjuno feed the walrus                      # same as the first line, but funnier
+```
+
+It shows you the folder, the network, how long it will be stored and the exact command before anything is spent.
+
+The fine print, in full:
+
+- **It needs Mysten's tools.** `site-builder`, the `walrus` CLI and a Sui wallet. jbbjuno tells you how to install them if they are missing. It wraps them; it does not replace them.
+- **It costs WAL and SUI.** Testnet tokens on testnet. Real ones on mainnet. Not $0.00. The only thing on this page that is not $0.00.
+- **It expires.** Storage is bought in epochs (1 day on testnet, 14 days on mainnet, 53 at most). Deploy again to renew.
+- **Files only.** No datastore, no auth, no functions. Those live in a Juno Satellite. A frontend that uses them keeps talking to its Satellite on the Internet Computer.
+- **Seeing it:** on mainnet, `wal.app` needs a SuiNS name pointed at the site. Testnet has no public portal.
+
+[Read the Walrus part of the command guide →](./packages/jbbjuno/README.md#deploying-to-walrus)
 
 ###### THE BUNDLE
 

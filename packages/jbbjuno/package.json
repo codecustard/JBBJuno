@@ -1,7 +1,7 @@
 {
 	"name": "jbbjuno",
-	"version": "0.0.1",
-	"description": "The juno CLI with a new sticker: every juno command, a few cheeky shortcuts, and a just-ask mode.",
+	"version": "0.1.0",
+	"description": "The juno CLI with a new sticker: every juno command, a few cheeky shortcuts, a just-ask mode, and deploys to Walrus Sites.",
 	"license": "MIT",
 	"type": "module",
 	"bin": {

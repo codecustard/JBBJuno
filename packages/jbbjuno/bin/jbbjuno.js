@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
-import { spawn } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { spawn, spawnSync } from 'node:child_process';
+import { readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
@@ -53,13 +53,49 @@ const confirm = async (question, expected) => {
 	}
 };
 
+const stat = (path) => {
+	try {
+		return statSync(path);
+	} catch {
+		return null;
+	}
+};
+
+const readText = (path) => {
+	try {
+		return readFileSync(path, 'utf8');
+	} catch {
+		return null;
+	}
+};
+
+const hasBinary = (name) =>
+	spawnSync(process.platform === 'win32' ? 'where' : 'which', [name], { stdio: 'ignore' })
+		.status === 0;
+
+const runBinary = (name, args) =>
+	new Promise((done) => {
+		const child = spawn(name, args, { stdio: 'inherit' });
+		child.on('exit', (code, signal) => done(signal === null ? (code ?? 0) : 1));
+		child.on('error', (error) => {
+			console.error(`Could not start ${name}: ${error.message}`);
+			done(1);
+		});
+	});
+
 const io = {
 	out: (text) => console.log(text),
 	err: (text) => console.error(text),
 	fetch: (...params) => fetch(...params),
 	isTTY: process.stdin.isTTY === true && process.stdout.isTTY === true,
 	confirm,
-	runJuno
+	runJuno,
+	cwd: process.cwd(),
+	readText,
+	isFile: (path) => stat(path)?.isFile() === true,
+	isDirectory: (path) => stat(path)?.isDirectory() === true,
+	hasBinary,
+	runBinary
 };
 
 process.exitCode = await main({ argv: process.argv.slice(2), env: process.env, io });
