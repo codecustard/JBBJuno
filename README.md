@@ -82,23 +82,22 @@ One command. Possibly the most powerful command on this entire page. Pick your p
 
 ```bash
 # with npm
-npm create juno@latest
+npm create jbbjuno@latest
 # with pnpm
-pnpm create juno
+pnpm create jbbjuno
 # with yarn
-yarn create juno
+yarn create jbbjuno
 ```
 
-That is upstream's scaffolder, and it works today. `npm create jbbjuno` is [written](./packages/create-jbbjuno) and does the same thing, but it is not on npm yet.
+Underneath, that runs upstream's scaffolder, `create-juno`. Same templates. New sticker.
 
 ### Lesson 2 · Run it all on your own machine · $0.00
 
 No account. No sign-up. No cloud bill. The [emulator](https://github.com/junobuild/juno-docker) is a full production-like environment that runs locally with Docker or Podman.
 
 ```bash
-# get the jbbjuno command, from a clone of this repository
-npm install --prefix packages/jbbjuno
-npm i -g ./packages/jbbjuno
+# get the jbbjuno command
+npm i -g jbbjuno
 
 # start everything
 jbbjuno make werk
@@ -249,15 +248,15 @@ Live reload on both. Building the modules, the extra tools, and testing with a s
 
 Every infomercial skips this slide. This one does not. The most honest table in the history of forks. No exaggeration in the table itself.
 
-| Piece                                     | Who runs it | What that means for you                                                                                                    |
-| ----------------------------------------- | ----------- | -------------------------------------------------------------------------------------------------------------------------- |
-| This repository (Console, modules, tests) | This fork   | Code stays here under MIT. Read it, build it, run it locally.                                                              |
-| Your existing Satellites                  | You         | They are your containers. Upstream going quiet does not hand them to anyone else.                                          |
-| Docs at [juno.build](https://juno.build)  | Upstream    | Still the best reference. The source is in [junobuild/docs](https://github.com/junobuild/docs) if the site ever goes away. |
-| Hosted Console                            | Upstream    | May change or close without notice. Do not assume new sign-ups keep working.                                               |
-| The `jbbjuno` command                     | This fork   | A wrapper around upstream's CLI. Not on npm yet: install it from a clone of this repository.                               |
-| `@junobuild/*` npm packages and CLI       | Upstream    | Published versions should stay installable. Do not count on new releases.                                                  |
-| Emulator Docker images                    | Upstream    | Same story: existing images should keep working. Do not count on updates.                                                  |
+| Piece                                     | Who runs it | What that means for you                                                                                                     |
+| ----------------------------------------- | ----------- | --------------------------------------------------------------------------------------------------------------------------- |
+| This repository (Console, modules, tests) | This fork   | Code stays here under MIT. Read it, build it, run it locally.                                                               |
+| Your existing Satellites                  | You         | They are your containers. Upstream going quiet does not hand them to anyone else.                                           |
+| Docs at [juno.build](https://juno.build)  | Upstream    | Still the best reference. The source is in [junobuild/docs](https://github.com/junobuild/docs) if the site ever goes away.  |
+| Hosted Console                            | Upstream    | May change or close without notice. Do not assume new sign-ups keep working.                                                |
+| The `jbbjuno` command                     | This fork   | A wrapper around upstream's CLI, on npm as `jbbjuno` and `create-jbbjuno`. It stops working if upstream unpublishes theirs. |
+| `@junobuild/*` npm packages and CLI       | Upstream    | Published versions should stay installable. Do not count on new releases.                                                   |
+| Emulator Docker images                    | Upstream    | Same story: existing images should keep working. Do not count on updates.                                                   |
 
 Something in this table out of date? [Open an issue →](https://github.com/codecustard/jbbjuno/issues)
 

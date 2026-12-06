@@ -2,11 +2,8 @@
 
 The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, and a just-ask mode.
 
-Not on npm yet. From a clone of [the repository](https://github.com/codecustard/jbbjuno):
-
 ```bash
-npm install --prefix packages/jbbjuno
-npm i -g ./packages/jbbjuno
+npm i -g jbbjuno
 ```
 
 ## Three ways to use it
