@@ -257,7 +257,7 @@ jbbjuno near deploy --account name.testnet                     # every time afte
 
 - **Nothing big to install.** It runs [`web4-deploy`](https://github.com/vgrichina/web4-deploy) through `npx`, which fetches it the first time (about 150 MB).
 - **It needs a NEAR account and its key**, in `~/.near-credentials` or `NEAR_SIGNER_KEY`.
-- **It costs NEAR**, paid by that account. The upload tool prints an estimate and asks before uploading. A page this small is a fraction of a cent.
+- **It costs NEAR**, paid by that account. The upload tool prints an estimate and asks before uploading. Its estimate for this fork's own landing page was about 0.002 NEAR.
 - **`--deploy-contract` replaces whatever contract is on the account.** Use an account that exists only for the site. jbbjuno makes you type `yes` for that one.
 - **Files only**, same as Walrus.
 
