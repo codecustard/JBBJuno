@@ -266,6 +266,31 @@ jbbjuno near deploy --account name.testnet                     # every time afte
 
 [Read the NEAR part of the command guide →](./packages/jbbjuno/README.md#deploying-to-near)
 
+###### ONE LAST THING
+
+## Leaving the Internet Computer? Take your Motoko with you.
+
+Operators are standing by. The operator is a language model.
+
+`jbbjuno convert` reads your Motoko and writes a first draft of the same contract for Sui (Move) or NEAR (Rust). You choose.
+
+```bash
+jbbjuno convert src/main.mo --to sui     # Sui Move package
+jbbjuno convert src/ --to near           # NEAR contract, from a folder of .mo files
+```
+
+It tells you which files it will read, which model they go to and where the draft lands, then asks before sending anything.
+
+> [!CAUTION]
+> **The draft is a starting point, not a contract.** A model wrote it. Nobody compiled it, tested it or audited it. Canisters, Move objects and NEAR contracts work differently, so some things never translate one-to-one: calls between canisters, upgrades and stable memory, timers, cycles, and numbers that cannot overflow in Motoko but can everywhere else. Every run writes a `CONVERSION_NOTES.md` listing what to check. Read it before anything else, and do not put value behind the result until someone who knows the target has reviewed it.
+
+- **It needs a model.** Your own Anthropic or OpenAI-style key, or a local Ollama. No model, no convert.
+- **Your code leaves your machine** unless that model is local. It says where before it sends.
+- **It never overwrites, compiles or deploys.** It writes a new folder and stops.
+- **Untested against a real model so far.** The plumbing is tested; the quality of a real translation is not. Tell me how it goes.
+
+[Read the convert part of the command guide →](./packages/jbbjuno/README.md#converting-motoko)
+
 ###### THE BUNDLE
 
 ## Want everything at once?

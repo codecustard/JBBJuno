@@ -1,6 +1,6 @@
 # jbbjuno (the command)
 
-The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, a just-ask mode, and deploys to Walrus Sites and NEAR.
+The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, a just-ask mode, deploys to Walrus Sites and NEAR, and a Motoko converter.
 
 ```bash
 npm i -g jbbjuno
@@ -119,6 +119,39 @@ What to know:
 - **Files only.** Datastore, auth and functions stay in your Juno Satellite, if you have one.
 - **The address depends on a gateway.** `near.page` is run by the web4 project, not by this fork.
 - **Not available to the ask layer.** The AI cannot suggest a NEAR deploy.
+
+## Converting Motoko
+
+**New and not battle-tested:** the plumbing is tested against a stand-in model. No real translation has been reviewed yet.
+
+`jbbjuno convert` asks a model to translate Motoko canister code into a first draft for another chain.
+
+```bash
+jbbjuno convert src/main.mo --to sui          # Sui Move: Move.toml + sources/*.move
+jbbjuno convert src/ --to near                # NEAR: Cargo.toml + src/lib.rs
+jbbjuno convert src/main.mo --to sui -o draft # choose the output folder
+```
+
+| Option                | Meaning                                                                            |
+| --------------------- | ---------------------------------------------------------------------------------- |
+| `<file.mo \| folder>` | One Motoko file, or a folder (all `.mo` files under it, up to 20 files and 60 KB). |
+| `-t, --to <target>`   | `sui` or `near`. Required.                                                         |
+| `-o, --out <folder>`  | Where to write. Default `converted/<name>-<target>`. Must not exist yet.           |
+| `-y, --yes`           | Do not ask before sending your code to the model.                                  |
+
+How it runs:
+
+1. It lists the files it will read, the model they go to, and the folder it will create.
+2. It asks `Send it?`. With no keyboard attached it refuses unless you pass `--yes`.
+3. It writes the model's files into the new folder, plus `CONVERSION_NOTES.md`.
+
+What to know:
+
+- **It is a draft.** Not compiled, not tested, not audited. Do not put value behind it until a person who knows the target platform has reviewed it.
+- **Some things do not translate one-to-one:** calls between canisters, `stable` variables and upgrades, timers and heartbeats, cycles, HTTP outcalls, and `Nat`/`Int` (which cannot overflow) becoming fixed-width integers (which can). `CONVERSION_NOTES.md` lists what the model flagged, and these.
+- **Your code is sent to the model.** To a provider's servers with an API key; nowhere with a local Ollama. The command says which before it sends.
+- **It only writes source files** (`.move`/`.toml` for Sui, `.rs`/`.toml` for NEAR) inside the new folder. It never overwrites, compiles or deploys.
+- **Model:** the one from [Plugging in the AI](#plugging-in-the-ai). With an Anthropic key it defaults to `claude-sonnet-5-5` for this command. `JBBJUNO_CONVERT_MODEL` overrides it for convert only.
 
 ## Plugging in the AI
 

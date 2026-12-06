@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { isDangerous, rejectReason } from '../src/commands.js';
+import { parseAnswer } from '../src/convert.js';
 import { main } from '../src/main.js';
 
 // A fake terminal: records what was printed and what would have been run.
@@ -26,6 +27,14 @@ const fakeIo = ({ answer = null, said = true, isTTY = true, files = {} } = {}) =
 		readText: (path) => io.files[path] ?? null,
 		isFile: (path) => path in io.files,
 		isDirectory: (path) => Object.keys(io.files).some((file) => file.startsWith(`${path}/`)),
+		listFiles: (root) =>
+			Object.keys(io.files)
+				.filter((file) => file.startsWith(`${root}/`))
+				.map((file) => file.slice(root.length + 1)),
+		written: {},
+		writeText: (path, text) => {
+			io.written[path] = text;
+		},
 		hasBinary: (name) => io.binaries.includes(name),
 		runBinary: async (name, args) => {
 			io.built.push([name, ...args]);
@@ -415,4 +424,138 @@ test('near deploy stops early on missing or bad input', async () => {
 
 test('the AI cannot suggest a near deploy', () => {
 	assert.notEqual(rejectReason(['near', 'deploy']), null);
+});
+
+const motoko = {
+	'/proj/counter.mo':
+		'actor Counter { stable var n : Nat = 0; public func inc() : async Nat { n += 1; n }; }',
+	'/proj/src/a.mo': 'actor A {}',
+	'/proj/src/lib/b.mo': 'module B {}',
+	'/proj/src/readme.txt': 'not motoko'
+};
+
+const moveAnswer = [
+	'=== FILE: Move.toml ===',
+	'[package]',
+	'name = "counter"',
+	'=== END FILE ===',
+	'=== FILE: sources/counter.move ===',
+	'module counter::counter {}',
+	'=== END FILE ===',
+	'=== NOTES ===',
+	'- Nat became u64: check overflow.',
+	'=== END NOTES ==='
+].join('\n');
+
+// The fake fetch wraps `answer` as an Anthropic text reply; pass the raw string through.
+const modelSays = (text, extra = {}) => {
+	const io = fakeIo({ files: motoko, ...extra });
+	io.fetch = async (url, options) => {
+		io.sent.push({ url, body: options?.body });
+		return { ok: true, json: async () => ({ content: [{ type: 'text', text }] }) };
+	};
+	return io;
+};
+
+test('convert sends the Motoko, writes a new folder, and adds the notes file', async () => {
+	const io = modelSays(moveAnswer);
+	const code = await main({ argv: ['convert', 'counter.mo', '--to', 'sui'], env: withKey, io });
+	assert.equal(code, 0);
+	assert.deepEqual(io.asked, ['y']);
+	assert.deepEqual(Object.keys(io.written).sort(), [
+		'/proj/converted/counter-sui/CONVERSION_NOTES.md',
+		'/proj/converted/counter-sui/Move.toml',
+		'/proj/converted/counter-sui/sources/counter.move'
+	]);
+	assert.match(io.written['/proj/converted/counter-sui/CONVERSION_NOTES.md'], /first draft/);
+	assert.match(io.written['/proj/converted/counter-sui/CONVERSION_NOTES.md'], /check overflow/);
+	assert.match(io.sent[0].body, /stable var n/);
+	assert.match(io.sent[0].body, /claude-sonnet-5-5/);
+	assert.doesNotMatch(io.sent[0].body, /test-key/);
+	assert.match(io.printed.join('\n'), /Your code goes to anthropic/);
+	assert.deepEqual(io.ran, []);
+	assert.deepEqual(io.built, []);
+});
+
+test('convert takes a folder of .mo files and a NEAR target', async () => {
+	const near = '=== FILE: src/lib.rs ===\n// contract\n=== END FILE ===\n=== NOTES ===\n- x';
+	const io = modelSays(near);
+	const code = await main({
+		argv: ['convert', 'src', '-t', 'near', '-o', 'out', '-y'],
+		env: withKey,
+		io
+	});
+	assert.equal(code, 0);
+	assert.match(io.sent[0].body, /SOURCE: a\.mo/);
+	assert.match(io.sent[0].body, /SOURCE: lib\/b\.mo/);
+	assert.doesNotMatch(io.sent[0].body, /not motoko/);
+	assert.ok('/proj/out/src/lib.rs' in io.written);
+});
+
+test('convert sends nothing without a yes', async () => {
+	const no = modelSays(moveAnswer, { said: false });
+	await main({ argv: ['convert', 'counter.mo', '--to', 'sui'], env: withKey, io: no });
+	assert.equal(no.sent.length, 0);
+	assert.deepEqual(no.written, {});
+
+	const quiet = modelSays(moveAnswer, { isTTY: false });
+	assert.equal(
+		await main({ argv: ['convert', 'counter.mo', '--to', 'sui'], env: withKey, io: quiet }),
+		1
+	);
+	assert.equal(quiet.sent.length, 0);
+});
+
+test('convert stops early on bad input, an existing folder, or no model', async () => {
+	for (const argv of [
+		['convert'],
+		['convert', 'counter.mo'],
+		['convert', 'counter.mo', '--to', 'solana'],
+		['convert', 'missing.mo', '--to', 'sui'],
+		['convert', 'src/readme.txt', '--to', 'sui'],
+		['convert', 'counter.mo', '--to', 'sui', '--out', 'src'],
+		['convert', 'counter.mo', '--to', 'sui', '--frobnicate']
+	]) {
+		const io = modelSays(moveAnswer);
+		assert.equal(await main({ argv, env: withKey, io }), 1, argv.join(' '));
+		assert.equal(io.sent.length, 0, argv.join(' '));
+	}
+
+	const none = modelSays(moveAnswer);
+	const code = await main({
+		argv: ['convert', 'counter.mo', '--to', 'sui'],
+		env: { JBBJUNO_AI: 'off' },
+		io: none
+	});
+	assert.equal(code, 1);
+	assert.deepEqual(none.written, {});
+});
+
+test('convert writes nothing when the answer is unusable', async () => {
+	for (const text of [
+		'Sure! Here is your contract.',
+		'=== FILE: ../../.ssh/authorized_keys ===\nx\n=== END FILE ===',
+		'=== FILE: /etc/passwd.move ===\nx\n=== END FILE ===',
+		'=== FILE: sources/run.sh ===\nx\n=== END FILE ===',
+		'=== FILE: sources/a.move ===\nx\n=== END FILE ===\n=== FILE: sources/b.move ===\ncut off',
+		'=== FILE: a.move ===\nx\n=== END FILE ===\n=== FILE: a.move ===\ny\n=== END FILE ==='
+	]) {
+		const io = modelSays(text);
+		const code = await main({
+			argv: ['convert', 'counter.mo', '--to', 'sui', '-y'],
+			env: withKey,
+			io
+		});
+		assert.equal(code, 1, text.slice(0, 40));
+		assert.deepEqual(io.written, {}, text.slice(0, 40));
+	}
+});
+
+test('the answer parser keeps file contents exactly and tolerates missing notes', () => {
+	const { files, notes } = parseAnswer({
+		text: '=== FILE: sources/a.move ===\nline 1\n\n  line 3\n=== END FILE ===',
+		target: 'sui'
+	});
+	assert.deepEqual(files, [{ path: 'sources/a.move', content: 'line 1\n\n  line 3\n' }]);
+	assert.equal(notes, '');
 });

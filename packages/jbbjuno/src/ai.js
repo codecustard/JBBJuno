@@ -22,12 +22,12 @@ const systemPrompt = () =>
 		referenceText()
 	].join('\n');
 
-const post = async ({ fetchFn, url, headers, body }) => {
+const post = async ({ fetchFn, url, headers, body, timeoutMs = TIMEOUT_MS }) => {
 	const response = await fetchFn(url, {
 		method: 'POST',
 		headers: { 'content-type': 'application/json', ...headers },
 		body: JSON.stringify(body),
-		signal: AbortSignal.timeout(TIMEOUT_MS)
+		signal: AbortSignal.timeout(timeoutMs)
 	});
 
 	if (!response.ok) {
@@ -101,17 +101,23 @@ export const pickProvider = async ({ env, fetchFn }) => {
 };
 
 const ask = {
-	anthropic: async ({ env, fetchFn, model, system, user }) => {
+	anthropic: async ({ env, fetchFn, model, system, user, maxTokens = 300, timeoutMs }) => {
 		const base = (env.ANTHROPIC_BASE_URL ?? 'https://api.anthropic.com').replace(/\/+$/, '');
 		const data = await post({
 			fetchFn,
 			url: `${base}/v1/messages`,
 			headers: { 'x-api-key': env.ANTHROPIC_API_KEY, 'anthropic-version': '2023-06-01' },
-			body: { model, max_tokens: 300, system, messages: [{ role: 'user', content: user }] }
+			body: {
+				model,
+				max_tokens: maxTokens,
+				system,
+				messages: [{ role: 'user', content: user }]
+			},
+			timeoutMs
 		});
 		return data.content?.find(({ type }) => type === 'text')?.text ?? '';
 	},
-	openai: async ({ env, fetchFn, model, system, user }) => {
+	openai: async ({ env, fetchFn, model, system, user, timeoutMs }) => {
 		const base = (env.OPENAI_BASE_URL ?? 'https://api.openai.com/v1').replace(/\/+$/, '');
 		const data = await post({
 			fetchFn,
@@ -123,11 +129,12 @@ const ask = {
 					{ role: 'system', content: system },
 					{ role: 'user', content: user }
 				]
-			}
+			},
+			timeoutMs
 		});
 		return data.choices?.[0]?.message?.content ?? '';
 	},
-	ollama: async ({ env, fetchFn, model, system, user }) => {
+	ollama: async ({ env, fetchFn, model, system, user, timeoutMs, json = true }) => {
 		const data = await post({
 			fetchFn,
 			url: `${ollamaHost(env)}/api/chat`,
@@ -135,16 +142,30 @@ const ask = {
 			body: {
 				model,
 				stream: false,
-				format: 'json',
+				...(json ? { format: 'json' } : {}),
 				messages: [
 					{ role: 'system', content: system },
 					{ role: 'user', content: user }
 				]
-			}
+			},
+			timeoutMs
 		});
 		return data.message?.content ?? '';
 	}
 };
+
+// Free-form completion, for jobs that are not "pick one command" (see convert.js).
+export const complete = async ({ provider, env, fetchFn, system, user, maxTokens, timeoutMs }) =>
+	await ask[provider.name]({
+		env,
+		fetchFn,
+		model: provider.model,
+		system,
+		user,
+		maxTokens,
+		timeoutMs,
+		json: false
+	});
 
 const parseAnswer = (text) => {
 	const start = text.indexOf('{');

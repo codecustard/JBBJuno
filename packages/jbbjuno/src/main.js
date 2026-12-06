@@ -6,6 +6,7 @@
 
 import { askAI, pickProvider } from './ai.js';
 import { PASSTHROUGH, isDangerous, rejectReason } from './commands.js';
+import { convert } from './convert.js';
 import { near } from './near.js';
 import { findShortcut, shortcutsText } from './shortcuts.js';
 import { walrus } from './walrus.js';
@@ -21,6 +22,7 @@ const BANNER = [
 	'Extra, not part of juno:',
 	'  jbbjuno walrus deploy      put a built static site on Walrus Sites (Sui)',
 	'  jbbjuno near deploy        put a built static site on NEAR (web4)',
+	'  jbbjuno convert            first-draft translation of Motoko to Sui Move or NEAR',
 	''
 ].join('\n');
 
@@ -148,6 +150,10 @@ export const main = async ({ argv, env, io }) => {
 
 	if (first === 'near') {
 		return await near({ args: argv.slice(1), env, io });
+	}
+
+	if (first === 'convert') {
+		return await convert({ args: argv.slice(1), env, io });
 	}
 
 	// Real commands and bare flags go to juno untouched.

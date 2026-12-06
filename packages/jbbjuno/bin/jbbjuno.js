@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { spawn, spawnSync } from 'node:child_process';
-import { readFileSync, statSync } from 'node:fs';
+import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -70,6 +70,21 @@ const readText = (path) => {
 	}
 };
 
+// Every file under a folder, as paths relative to it. Skips dependency and hidden folders.
+const listFiles = (root) =>
+	readdirSync(root, { recursive: true, withFileTypes: true })
+		.filter((entry) => entry.isFile())
+		.map((entry) => join(entry.parentPath ?? entry.path, entry.name).slice(root.length + 1))
+		.filter(
+			(path) => !path.split(/[\\/]/).some((part) => part.startsWith('.') || part === 'node_modules')
+		);
+
+// Creates the file and its folders. Refuses to replace an existing file.
+const writeText = (path, text) => {
+	mkdirSync(dirname(path), { recursive: true });
+	writeFileSync(path, text, { flag: 'wx' });
+};
+
 const hasBinary = (name) =>
 	spawnSync(process.platform === 'win32' ? 'where' : 'which', [name], { stdio: 'ignore' })
 		.status === 0;
@@ -97,7 +112,9 @@ const io = {
 	isFile: (path) => stat(path)?.isFile() === true,
 	isDirectory: (path) => stat(path)?.isDirectory() === true,
 	hasBinary,
-	runBinary
+	runBinary,
+	listFiles,
+	writeText
 };
 
 process.exitCode = await main({ argv: process.argv.slice(2), env: process.env, io });
