@@ -3,6 +3,7 @@
 import { spawn, spawnSync } from 'node:child_process';
 import { readFileSync, statSync } from 'node:fs';
 import { createRequire } from 'node:module';
+import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { createInterface } from 'node:readline/promises';
 import { main } from '../src/main.js';
@@ -91,6 +92,7 @@ const io = {
 	confirm,
 	runJuno,
 	cwd: process.cwd(),
+	home: homedir(),
 	readText,
 	isFile: (path) => stat(path)?.isFile() === true,
 	isDirectory: (path) => stat(path)?.isDirectory() === true,

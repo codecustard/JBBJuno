@@ -19,8 +19,9 @@ const fakeIo = ({ answer = null, said = true, isTTY = true, files = {} } = {}) =
 		},
 		// A pretend disk and a pretend site-builder.
 		cwd: '/proj',
+		home: '/home/me',
 		files,
-		binaries: ['site-builder'],
+		binaries: ['site-builder', 'npx'],
 		built: [],
 		readText: (path) => io.files[path] ?? null,
 		isFile: (path) => path in io.files,
@@ -333,4 +334,85 @@ test('the AI may suggest a plain walrus deploy, asked once, never with options',
 	assert.deepEqual(sneaky.built, []);
 
 	assert.notEqual(rejectReason(['walrus', 'destroy']), null);
+});
+
+const nearSite = {
+	'/proj/dist/index.html': '<h1>hi</h1>',
+	'/home/me/.near-credentials/testnet/me.testnet.json': '{}',
+	'/home/me/.near-credentials/mainnet/me.near.json': '{}'
+};
+const web4 = ['npx', '-y', 'web4-deploy@0.8.0'];
+
+test('near deploy works out the network and leaves the cost question to the tool', async () => {
+	const io = fakeIo({ files: nearSite });
+	const code = await main({ argv: ['near', 'deploy', '-a', 'me.testnet'], env: {}, io });
+	assert.equal(code, 0);
+	assert.deepEqual(io.built, [[...web4, 'dist', 'me.testnet', '--network', 'testnet']]);
+	assert.deepEqual(io.asked, []);
+	assert.match(io.printed.join('\n'), /https:\/\/me\.testnet\.page/);
+	assert.deepEqual(io.ran, []);
+});
+
+test('near deploy on mainnet says real tokens; --yes is passed on', async () => {
+	const io = fakeIo({ files: nearSite });
+	await main({ argv: ['near', 'deploy', './dist', '--account=me.near', '--yes'], env: {}, io });
+	assert.deepEqual(io.built, [[...web4, './dist', 'me.near', '--network', 'mainnet', '--yes']]);
+	assert.match(io.printed.join('\n'), /Real tokens/);
+	assert.match(io.printed.join('\n'), /https:\/\/me\.near\.page/);
+});
+
+test('near deploy --deploy-contract warns and needs the word "yes"', async () => {
+	const no = fakeIo({ files: nearSite, said: false });
+	await main({
+		argv: ['near', 'deploy', '-a', 'me.testnet', '--deploy-contract'],
+		env: {},
+		io: no
+	});
+	assert.deepEqual(no.asked, ['yes']);
+	assert.deepEqual(no.built, []);
+	assert.match(no.printed.join('\n'), /REPLACING any contract/);
+
+	const yes = fakeIo({ files: nearSite });
+	await main({
+		argv: ['near', 'deploy', '-a', 'me.testnet', '--deploy-contract'],
+		env: {},
+		io: yes
+	});
+	assert.deepEqual(yes.built, [
+		[...web4, 'dist', 'me.testnet', '--network', 'testnet', '--deploy-contract']
+	]);
+});
+
+test('near deploy takes the account and key from the environment', async () => {
+	const io = fakeIo({ files: { '/proj/dist/index.html': 'x' } });
+	const env = { JBBJUNO_NEAR_ACCOUNT: 'site.me.near', NEAR_SIGNER_KEY: 'ed25519:secret' };
+	assert.equal(await main({ argv: ['near', 'deploy', '-y'], env, io }), 0);
+	assert.equal(io.built.length, 1);
+	assert.doesNotMatch(io.printed.join('\n'), /secret/);
+});
+
+test('near deploy stops early on missing or bad input', async () => {
+	for (const argv of [
+		['near', 'deploy'],
+		['near', 'deploy', '-a', 'Not Valid'],
+		['near', 'deploy', '-a', 'abcdef0123'],
+		['near', 'deploy', '-a', 'me.near', '-n', 'testnet'],
+		['near', 'deploy', '-a', 'me.testnet', '-n', 'devnet'],
+		['near', 'deploy', '-a', 'me.testnet', '--frobnicate'],
+		['near', 'deploy', '-a', 'me.testnet', './missing'],
+		['near', 'deploy', '-a', 'nokey.testnet'],
+		['near', 'send', 'money']
+	]) {
+		const io = fakeIo({ files: nearSite });
+		assert.equal(await main({ argv, env: {}, io }), 1, argv.join(' '));
+		assert.deepEqual(io.built, [], argv.join(' '));
+	}
+
+	const quiet = fakeIo({ files: nearSite, isTTY: false });
+	assert.equal(await main({ argv: ['near', 'deploy', '-a', 'me.testnet'], env: {}, io: quiet }), 1);
+	assert.deepEqual(quiet.built, []);
+});
+
+test('the AI cannot suggest a near deploy', () => {
+	assert.notEqual(rejectReason(['near', 'deploy']), null);
 });

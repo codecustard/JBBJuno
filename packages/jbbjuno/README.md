@@ -1,6 +1,6 @@
 # jbbjuno (the command)
 
-The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, a just-ask mode, and deploys to Walrus Sites.
+The `juno` CLI with a new sticker. Every real command, a few cheeky shortcuts, a just-ask mode, and deploys to Walrus Sites and NEAR.
 
 ```bash
 npm i -g jbbjuno
@@ -84,6 +84,37 @@ What to know:
 - **It expires** when the epochs run out. Deploy again to renew.
 - **Files only.** Datastore, auth and functions stay in your Juno Satellite, if you have one.
 - **Viewing:** on mainnet, `wal.app` only serves sites with a SuiNS name. Testnet has no public portal; run one locally.
+
+## Deploying to NEAR
+
+Not a Juno feature. `jbbjuno near deploy` puts a built static site on NEAR as a [web4](https://github.com/vgrichina/web4) site by running [`web4-deploy`](https://github.com/vgrichina/web4-deploy) (pinned to 0.8.0) through `npx`. The files go to NEARFS and the account's web4 contract is pointed at them.
+
+```bash
+jbbjuno near deploy --account name.testnet --deploy-contract   # first deploy
+jbbjuno near deploy --account name.testnet                     # updates
+jbbjuno near deploy ./dist -a name.near --yes                  # mainnet, no questions, for CI
+```
+
+| Option                 | Meaning                                                                                               |
+| ---------------------- | ----------------------------------------------------------------------------------------------------- |
+| `[directory]`          | The built site. Default: `source` from `juno.config`, then `build`, `dist`, `out`, `_site`, `public`. |
+| `-a, --account <id>`   | The account the site lives on. Or set `JBBJUNO_NEAR_ACCOUNT`.                                         |
+| `-n, --network <name>` | `testnet` or `mainnet`. Worked out from the name when it ends in `.testnet` or `.near`.               |
+| `--deploy-contract`    | First deploy only: installs the small web4 contract. Replaces any contract already on the account.    |
+| `-y, --yes`            | Do not ask before spending.                                                                           |
+
+Where the site ends up: `name.near` at `https://name.near.page`, `name.testnet` at `https://name.testnet.page`.
+
+What you need first: a NEAR account, and its access key either at `~/.near-credentials/<network>/<account>.json` or in `NEAR_SIGNER_KEY` (with `NEAR_SIGNER_ACCOUNT` if a different account signs). jbbjuno checks for the key before it starts and never reads it.
+
+What to know:
+
+- **It spends NEAR** from the signing account. `web4-deploy` prints an estimate and asks `Continue?` before uploading. With `--yes` it does not ask.
+- **`--deploy-contract` overwrites the account's contract.** Use an account that exists only for this site, such as a sub-account. jbbjuno asks for a typed `yes`.
+- **The first run downloads the tool**, about 150 MB, into npm's cache.
+- **Files only.** Datastore, auth and functions stay in your Juno Satellite, if you have one.
+- **The address depends on a gateway.** `near.page` is run by the web4 project, not by this fork.
+- **Not available to the ask layer.** The AI cannot suggest a NEAR deploy.
 
 ## Plugging in the AI
 

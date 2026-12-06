@@ -221,7 +221,7 @@ Now the part no infomercial tells you:
 
 ## Hosting bill got scary? Feed the walrus.
 
-One more thing. Not in the original. Brand new. Exclusive to this fork.
+One more thing. Not in the original. Brand new. Exclusive to this fork. Your built site can now go somewhere other than the Internet Computer.
 
 `jbbjuno walrus deploy` puts your built site on [Walrus Sites](https://docs.wal.app), the storage network on Sui. Same folder you would give to `juno hosting deploy`. Different planet.
 
@@ -243,6 +243,25 @@ The fine print, in full:
 - **Seeing it:** on mainnet, `wal.app` needs a SuiNS name pointed at the site. Testnet has no public portal.
 
 [Read the Walrus part of the command guide →](./packages/jbbjuno/README.md#deploying-to-walrus)
+
+### And that is not all. There is also NEAR.
+
+Two. Two extra hosts. In one fork.
+
+`jbbjuno near deploy` puts the same folder on NEAR as a [web4](https://github.com/vgrichina/web4) site. This one comes with an address: `name.near` is served at `https://name.near.page`.
+
+```bash
+jbbjuno near deploy --account name.testnet --deploy-contract   # first time
+jbbjuno near deploy --account name.testnet                     # every time after
+```
+
+- **Nothing big to install.** It runs [`web4-deploy`](https://github.com/vgrichina/web4-deploy) through `npx`, which fetches it the first time (about 150 MB).
+- **It needs a NEAR account and its key**, in `~/.near-credentials` or `NEAR_SIGNER_KEY`.
+- **It costs NEAR**, paid by that account. The upload tool prints an estimate and asks before uploading. A page this small is a fraction of a cent.
+- **`--deploy-contract` replaces whatever contract is on the account.** Use an account that exists only for the site. jbbjuno makes you type `yes` for that one.
+- **Files only**, same as Walrus.
+
+[Read the NEAR part of the command guide →](./packages/jbbjuno/README.md#deploying-to-near)
 
 ###### THE BUNDLE
 

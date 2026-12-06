@@ -4,12 +4,12 @@
 // It uploads files only. Datastore, auth and functions are Juno Satellite features and do not
 // move with it: a frontend deployed here still talks to its Satellite on ICP, if it has one.
 
-import { join, resolve } from 'node:path';
+import { resolve } from 'node:path';
+import { NO_SITE, findDirectory } from './site-dir.js';
 
 const NETWORKS = ['testnet', 'mainnet'];
 const EPOCH_DAYS = { testnet: 1, mainnet: 14 };
 const MAX_EPOCHS = 53;
-const BUILD_DIRS = ['build', 'dist', 'out', '_site', 'public'];
 
 export const WALRUS_HELP = [
 	'jbbjuno walrus: put a built static site on Walrus Sites (Sui)',
@@ -110,32 +110,6 @@ export const parseDeployArgs = (args) => {
 	return { options: { ...options, directory: positional[0] } };
 };
 
-// The folder Juno itself would deploy, when the project says so.
-const junoSource = (io) => {
-	for (const name of ['juno.config.ts', 'juno.config.mjs', 'juno.config.js', 'juno.config.json']) {
-		const text = io.readText(join(io.cwd, name));
-		const match = text?.match(/["']?source["']?\s*:\s*["'`]([^"'`]+)["'`]/);
-
-		if (match) {
-			return match[1];
-		}
-	}
-
-	return null;
-};
-
-const findDirectory = ({ given, io }) => {
-	if (given !== undefined) {
-		return io.isDirectory(resolve(io.cwd, given)) ? given : null;
-	}
-
-	return (
-		[junoSource(io), ...BUILD_DIRS].find(
-			(dir) => dir !== null && io.isFile(resolve(io.cwd, dir, 'index.html'))
-		) ?? null
-	);
-};
-
 const duration = ({ epochs, network }) => {
 	const count = epochs === 'max' ? MAX_EPOCHS : Number(epochs);
 	const days = count * EPOCH_DAYS[network];
@@ -165,7 +139,7 @@ const deploy = async ({ args, io, confirmed }) => {
 	if (directory === null) {
 		io.err(
 			options.directory === undefined
-				? 'I could not find a built site here (no index.html in build, dist, out, _site or public).\nBuild your site first, or name the folder: jbbjuno walrus deploy ./my-build'
+				? `${NO_SITE} Example: jbbjuno walrus deploy ./my-build`
 				: `"${options.directory}" is not a folder.`
 		);
 		return 1;
