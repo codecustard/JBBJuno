@@ -18,13 +18,11 @@ const BANNER = [
 	''
 ].join('\n');
 
-const NO_BRAIN = [
-	'I do not know that one, and there is no AI plugged in to guess.',
-	'',
-	'To plug one in, set one of:',
-	'  ANTHROPIC_API_KEY',
-	'  OPENAI_API_KEY and JBBJUNO_MODEL',
-	'  or run Ollama locally (JBBJUNO_MODEL picks the model)',
+const HOW_TO_PLUG_IN = [
+	'To plug one in, do one of:',
+	'  set ANTHROPIC_API_KEY',
+	'  set OPENAI_API_KEY and JBBJUNO_MODEL',
+	'  run Ollama locally with at least one model (JBBJUNO_MODEL picks which)',
 	'',
 	'These always work, no AI needed:'
 ].join('\n');
@@ -41,10 +39,22 @@ const askLayer = async ({ words, env, io }) => {
 		return 0;
 	}
 
-	const provider = await pickProvider({ env, fetchFn: io.fetch });
+	const { provider, checked } = await pickProvider({ env, fetchFn: io.fetch });
 
 	if (provider === null) {
-		io.err(`${NO_BRAIN}\n${shortcutsText()}\n\nOr the full list: jbbjuno help`);
+		io.err(
+			[
+				'I do not know that one, and there is no AI plugged in to guess.',
+				'',
+				'What I checked:',
+				...checked.map((line) => `  ${line}`),
+				'',
+				HOW_TO_PLUG_IN,
+				shortcutsText(),
+				'',
+				'Or the full list: jbbjuno help'
+			].join('\n')
+		);
 		return 1;
 	}
 

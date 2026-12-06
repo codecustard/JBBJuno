@@ -4,7 +4,7 @@
 import { AI_FLAGS, referenceText } from './commands.js';
 
 const TIMEOUT_MS = 30_000;
-const OLLAMA_PROBE_MS = 800;
+const OLLAMA_PROBE_MS = 1500;
 
 const systemPrompt = () =>
 	[
@@ -39,45 +39,65 @@ const post = async ({ fetchFn, url, headers, body }) => {
 
 const ollamaHost = (env) => (env.OLLAMA_HOST ?? 'http://127.0.0.1:11434').replace(/\/+$/, '');
 
-const firstOllamaModel = async ({ env, fetchFn }) => {
+// Is Ollama there, and does it have a model? { reachable, model }
+const probeOllama = async ({ env, fetchFn }) => {
 	try {
 		const response = await fetchFn(`${ollamaHost(env)}/api/tags`, {
 			signal: AbortSignal.timeout(OLLAMA_PROBE_MS)
 		});
 
 		if (!response.ok) {
-			return null;
+			return { reachable: false, model: null };
 		}
 
 		const { models } = await response.json();
-		return models?.[0]?.name ?? null;
+		return { reachable: true, model: models?.[0]?.name ?? null };
 	} catch {
-		return null;
+		return { reachable: false, model: null };
 	}
 };
 
-// Which brain is plugged in? Returns null when there is none.
+// Which brain is plugged in? Returns { provider } or { provider: null, checked: [reasons] }.
 export const pickProvider = async ({ env, fetchFn }) => {
 	const forced = env.JBBJUNO_AI?.toLowerCase();
+	const none = (...checked) => ({ provider: null, checked });
 
 	if (forced === 'off') {
-		return null;
+		return none('The AI layer is switched off (JBBJUNO_AI=off).');
 	}
 
 	if (forced === 'anthropic' || (forced === undefined && env.ANTHROPIC_API_KEY)) {
 		return env.ANTHROPIC_API_KEY
-			? { name: 'anthropic', model: env.JBBJUNO_MODEL ?? 'claude-haiku-5-5' }
-			: null;
+			? { provider: { name: 'anthropic', model: env.JBBJUNO_MODEL ?? 'claude-haiku-5-5' } }
+			: none('JBBJUNO_AI=anthropic, but ANTHROPIC_API_KEY is not set.');
 	}
 
 	if (forced === 'openai' || (forced === undefined && env.OPENAI_API_KEY)) {
-		return env.OPENAI_API_KEY && env.JBBJUNO_MODEL
-			? { name: 'openai', model: env.JBBJUNO_MODEL }
-			: null;
+		if (!env.OPENAI_API_KEY) {
+			return none('JBBJUNO_AI=openai, but OPENAI_API_KEY is not set.');
+		}
+
+		return env.JBBJUNO_MODEL
+			? { provider: { name: 'openai', model: env.JBBJUNO_MODEL } }
+			: none('OPENAI_API_KEY is set, but JBBJUNO_MODEL is not. Set it to the model to use.');
 	}
 
-	const model = env.JBBJUNO_MODEL ?? (await firstOllamaModel({ env, fetchFn }));
-	return model ? { name: 'ollama', model } : null;
+	const host = ollamaHost(env);
+	const { reachable, model } = await probeOllama({ env, fetchFn });
+	const keys = forced === undefined ? ['No ANTHROPIC_API_KEY or OPENAI_API_KEY is set.'] : [];
+
+	if (!reachable) {
+		return none(...keys, `Ollama did not answer at ${host}. Is the Ollama app running?`);
+	}
+
+	const chosen = env.JBBJUNO_MODEL ?? model;
+
+	return chosen
+		? { provider: { name: 'ollama', model: chosen } }
+		: none(
+				...keys,
+				`Ollama is running at ${host} but has no models. Pull one with: ollama pull <model>`
+			);
 };
 
 const ask = {

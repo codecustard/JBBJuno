@@ -77,6 +77,35 @@ test('unknown words with no AI plugged in run nothing and list the shortcuts', a
 	assert.match(io.printed.join('\n'), /make werk/);
 });
 
+test('with no AI it says what it checked', async () => {
+	const down = fakeIo();
+	await main({ argv: ['do', 'it'], env: {}, io: down });
+	assert.match(down.printed.join('\n'), /Ollama did not answer at http:\/\/127\.0\.0\.1:11434/);
+
+	const empty = fakeIo();
+	empty.fetch = async () => ({ ok: true, json: async () => ({ models: [] }) });
+	await main({ argv: ['do', 'it'], env: {}, io: empty });
+	assert.match(empty.printed.join('\n'), /has no models/);
+	assert.deepEqual(empty.ran, []);
+
+	const noModel = fakeIo();
+	await main({ argv: ['do', 'it'], env: { OPENAI_API_KEY: 'k' }, io: noModel });
+	assert.match(noModel.printed.join('\n'), /JBBJUNO_MODEL is not/);
+});
+
+test('a local Ollama model is picked up without any key', async () => {
+	const io = fakeIo();
+	io.fetch = async (url) => ({
+		ok: true,
+		json: async () =>
+			url.endsWith('/api/tags')
+				? { models: [{ name: 'local:latest' }] }
+				: { message: { content: '{"args":["status"],"why":"w","quip":"q"}' } }
+	});
+	await main({ argv: ['how', 'is', 'it'], env: {}, io });
+	assert.deepEqual(io.ran, [['status']]);
+});
+
 test('the AI suggestion is shown and runs only after a yes', async () => {
 	const answer = { args: ['status'], why: 'You asked how things are.', quip: 'Checking vitals.' };
 
