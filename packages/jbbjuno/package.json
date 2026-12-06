@@ -1,0 +1,29 @@
+{
+	"name": "jbbjuno",
+	"version": "0.0.1",
+	"description": "The juno CLI with a new sticker: every juno command, a few cheeky shortcuts, and a just-ask mode.",
+	"license": "MIT",
+	"type": "module",
+	"bin": {
+		"jbbjuno": "bin/jbbjuno.js"
+	},
+	"files": [
+		"bin",
+		"src",
+		"README.md"
+	],
+	"scripts": {
+		"test": "node --test test/*.test.js"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/codecustard/jbbjuno.git",
+		"directory": "packages/jbbjuno"
+	},
+	"dependencies": {
+		"@junobuild/cli": "0.15.6"
+	}
+}

@@ -1,0 +1,25 @@
+{
+	"name": "create-jbbjuno",
+	"version": "0.0.1",
+	"description": "npm create jbbjuno: scaffolds a Juno project by running create-juno.",
+	"license": "MIT",
+	"type": "module",
+	"bin": {
+		"create-jbbjuno": "bin/create-jbbjuno.js"
+	},
+	"files": [
+		"bin",
+		"README.md"
+	],
+	"engines": {
+		"node": ">=20"
+	},
+	"repository": {
+		"type": "git",
+		"url": "git+https://github.com/codecustard/jbbjuno.git",
+		"directory": "packages/create-jbbjuno"
+	},
+	"dependencies": {
+		"create-juno": "0.9.9"
+	}
+}

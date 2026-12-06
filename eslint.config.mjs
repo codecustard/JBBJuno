@@ -51,6 +51,10 @@ export default [
 		]
 	},
 	{
+		// The jbbjuno command-line wrappers are standalone Node packages with their own tests.
+		ignores: ['packages/**/*']
+	},
+	{
 		ignores: [
 			'src/sputnik/resources/index.mjs',
 			'src/sputnik/src/js/apis/node/javy/text_encoding/text-encoding.js'
