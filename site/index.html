@@ -202,6 +202,10 @@
 				color: var(--yellow);
 			}
 
+			.yellow {
+				background: var(--yellow);
+			}
+
 			.red {
 				background: var(--red);
 				color: #fff;
@@ -542,6 +546,57 @@
 						<li>It needs your own model, and it says where your code goes before sending it.</li>
 						<li>It never overwrites, compiles or deploys. It writes a new folder and stops.</li>
 					</ul>
+				</div>
+			</section>
+
+			<section class="yellow" id="pulse">
+				<div class="wrap">
+					<p class="label">Coming in 0.2.0</p>
+					<h2 class="display">Is it dead yet?</h2>
+					<p>
+						You were going to ask. Now there is a command. Four of them. None of them costs a thing.
+					</p>
+					<div
+						class="ways"
+						style="grid-template-columns: repeat(auto-fit, minmax(min(100%, 400px), 1fr))"
+					>
+						<div class="way">
+							<h3 class="display">Is it dead yet</h3>
+							<p>
+								Asks eight of upstream's public addresses whether they still answer: Console, docs,
+								module downloads, npm packages, emulator image, source. Read-only.
+							</p>
+							<p><code>jbbjuno is it dead yet</code></p>
+						</div>
+						<div class="way">
+							<h3 class="display">Save everything</h3>
+							<p>
+								Downloads a snapshot of your Satellite and files your config beside it, with a note
+								on how to put it back. It never restores or deletes.
+							</p>
+							<p><code>jbbjuno save everything</code></p>
+						</div>
+						<div class="way">
+							<h3 class="display">Is the walrus hungry</h3>
+							<p>
+								Walrus storage runs out quietly. This counts down to the earliest day each of your
+								sites could expire, and prints the command to renew it.
+							</p>
+							<p><code>jbbjuno is the walrus hungry</code></p>
+						</div>
+						<div class="way">
+							<h3 class="display">Receipts</h3>
+							<p>
+								Every Walrus or NEAR deploy that worked prints a receipt and goes on file in your
+								project. No keys. No prices. Our cut: $0.00.
+							</p>
+							<p><code>jbbjuno receipts</code></p>
+						</div>
+					</div>
+					<p style="margin-top: 24px">
+						Answering is not the same as maintained. Upstream is deprecated either way; this tells
+						you which pieces you can still lean on today.
+					</p>
 				</div>
 			</section>
 
