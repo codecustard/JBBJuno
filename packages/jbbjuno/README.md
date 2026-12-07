@@ -8,6 +8,8 @@ npm i -g jbbjuno
 
 ## Three ways to use it
 
+Run `jbbjuno` by itself for the banner and the list. The block-letter banner only appears in a UTF-8 terminal at least 62 columns wide; anywhere else, and in pipes, it is one plain line. Set `NO_COLOR` to drop the yellow. Commands that do work never print it.
+
 **1. The regular commands.** Anything `juno` understands is passed straight through.
 
 ```bash

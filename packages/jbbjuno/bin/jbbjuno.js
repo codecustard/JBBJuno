@@ -129,7 +129,18 @@ const runBinary = (name, args) =>
 		});
 	});
 
+// Can this terminal draw the block-letter banner, and does it want colour?
+const stdoutTTY = process.stdout.isTTY === true;
+const utf8 = /utf-?8/i.test(process.env.LC_ALL || process.env.LC_CTYPE || process.env.LANG || '');
+const modernWindows = Boolean(process.env.WT_SESSION) || process.env.TERM_PROGRAM === 'vscode';
+
 const io = {
+	columns: process.stdout.columns ?? 0,
+	unicode:
+		stdoutTTY &&
+		process.env.TERM !== 'dumb' &&
+		(process.platform === 'win32' ? modernWindows : utf8),
+	color: stdoutTTY && !('NO_COLOR' in process.env),
 	out: (text) => console.log(text),
 	err: (text) => console.error(text),
 	fetch: (...params) => fetch(...params),

@@ -6,6 +6,7 @@
 
 import { askAI, pickProvider } from './ai.js';
 import { backup } from './backup.js';
+import { banner } from './banner.js';
 import { PASSTHROUGH, isDangerous, rejectReason } from './commands.js';
 import { convert } from './convert.js';
 import { receipts } from './log.js';
@@ -14,9 +15,7 @@ import { pulse } from './pulse.js';
 import { OWN, findShortcut, shortcutsText } from './shortcuts.js';
 import { walrus } from './walrus.js';
 
-const BANNER = [
-	'jbbjuno · same engine, new sticker · $0.00',
-	'',
+const USAGE = [
 	'Three ways to use it:',
 	'  jbbjuno <juno command>     the regular commands, passed straight to juno',
 	'  jbbjuno <shortcut>         a few fixed phrases, see: jbbjuno shortcuts',
@@ -32,6 +31,8 @@ const BANNER = [
 	'  jbbjuno receipts           what you deployed from this folder, and when',
 	''
 ].join('\n');
+
+const intro = (io) => `${banner(io)}\n\n${USAGE}`;
 
 const HOW_TO_PLUG_IN = [
 	'To plug one in, do one of:',
@@ -72,7 +73,7 @@ const askLayer = async ({ words, env, io }) => {
 	const sentence = (POLITE.has(words[0]?.toLowerCase()) ? words.slice(1) : words).join(' ').trim();
 
 	if (sentence === '') {
-		io.out(BANNER);
+		io.out(intro(io));
 		return 0;
 	}
 
@@ -150,7 +151,7 @@ export const main = async ({ argv, env, io }) => {
 	const [first] = argv;
 
 	if (first === undefined) {
-		io.out(BANNER);
+		io.out(intro(io));
 		return await io.runJuno(['help']);
 	}
 
@@ -174,7 +175,7 @@ export const main = async ({ argv, env, io }) => {
 	// Real commands and bare flags go to juno untouched.
 	if (PASSTHROUGH.has(first) || first.startsWith('-')) {
 		if (first === 'help' || first === '--help' || first === '-h') {
-			io.out(BANNER);
+			io.out(intro(io));
 		}
 
 		return await io.runJuno(argv);

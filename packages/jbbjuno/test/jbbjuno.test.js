@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import { WORDMARK_WIDTH, banner } from '../src/banner.js';
 import { isDangerous, rejectReason } from '../src/commands.js';
 import { parseAnswer } from '../src/convert.js';
 import { main } from '../src/main.js';
@@ -817,4 +818,40 @@ test('backup writes nothing when the download fails, and never restores', async 
 	assert.equal(await main({ argv: ['backup', '--target', 'everything'], env: {}, io: bad }), 1);
 	assert.equal(await main({ argv: ['backup', '--restore'], env: {}, io: bad }), 1);
 	assert.deepEqual(bad.ran, []);
+});
+
+test('the block-letter banner shows only where it can be drawn', async () => {
+	const fancy = fakeIo();
+	Object.assign(fancy, { unicode: true, color: true, columns: 100 });
+	await main({ argv: [], env: {}, io: fancy });
+	assert.match(fancy.printed[0], /██╗/);
+	assert.match(fancy.printed[0], /\x1b\[33m/);
+	assert.match(fancy.printed[0], /same engine\. new sticker\. \$0\.00/);
+	assert.match(fancy.printed[0], /Three ways to use it/);
+	assert.ok(
+		banner(fancy)
+			.split('\n')
+			.every((line) => [...line.replace(/\x1b\[\d+m/g, '')].length <= WORDMARK_WIDTH + 2)
+	);
+
+	for (const limits of [{ unicode: false, columns: 100 }, { unicode: true, columns: 61 }, {}]) {
+		const plain = fakeIo();
+		Object.assign(plain, limits);
+		await main({ argv: ['help'], env: {}, io: plain });
+		assert.doesNotMatch(plain.printed[0], /█/);
+		assert.match(plain.printed[0], /^jbbjuno · same engine, new sticker · \$0\.00/);
+	}
+
+	const mono = fakeIo();
+	Object.assign(mono, { unicode: true, color: false, columns: 80 });
+	assert.doesNotMatch(banner(mono), /\x1b/);
+});
+
+test('commands that do work never print the banner', async () => {
+	const io = fakeIo({ files: site });
+	Object.assign(io, { unicode: true, color: true, columns: 100 });
+	await main({ argv: ['walrus', 'deploy', '-y'], env: {}, io });
+	await main({ argv: ['receipts'], env: {}, io });
+	await main({ argv: ['wat'], env: {}, io });
+	assert.doesNotMatch(io.printed.join('\n'), /█/);
 });
