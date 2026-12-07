@@ -224,7 +224,7 @@ Now the part no infomercial tells you:
 One more thing. Not in the original. Brand new. Exclusive to this fork. Your built site can now go somewhere other than the Internet Computer.
 
 > [!WARNING]
-> **New and not battle-tested.** Neither command has completed a real deploy yet. The Walrus one has only run against a stand-in for `site-builder`. The NEAR one ran against the real tool and network up to the cost estimate, then stopped before signing. Try testnet first, and [open an issue](https://github.com/codecustard/jbbjuno/issues) with what you see.
+> **New, and tested on testnet.** Both commands have done real deploys on testnet, a first deploy and an update each (Dec 7, 2026). The NEAR one is live at [jbbjuno-test.testnet.page](https://jbbjuno-test.testnet.page). The Walrus one stored this landing page as a Walrus Site (testnet has no public portal to browse it, so there is no link). Mainnet has not been tried for either. Try testnet first, and [open an issue](https://github.com/codecustard/jbbjuno/issues) with what you see.
 
 `jbbjuno walrus deploy` puts your built site on [Walrus Sites](https://docs.wal.app), the storage network on Sui. Same folder you would give to `juno hosting deploy`. Different planet.
 

@@ -86,6 +86,9 @@ What to know:
 - **It expires** when the epochs run out. Deploy again to renew.
 - **Files only.** Datastore, auth and functions stay in your Juno Satellite, if you have one.
 - **Viewing:** on mainnet, `wal.app` only serves sites with a SuiNS name. Testnet has no public portal; run one locally.
+- **Keep `ws-resources.json`.** The first deploy writes it into your site folder with the new site's object ID. The next deploy reads it and updates the same site instead of making a new one. Commit it.
+- **The wallet needs one SUI coin of at least 0.5 SUI** for gas. The testnet faucet now pays into your address balance, not a coin, and `site-builder` can't use that. Turn it into a coin first: `sui client ptb --split-coins gas "[1000000000]" --assign c --transfer-objects "[c.0]" @$(sui client active-address)`. Testnet WAL: `walrus get-wal`.
+- **Tested on testnet**, first deploy and an update (Dec 7, 2026; site-builder 2.12.2, walrus 1.61.0). It cost about 0.001 WAL and a few hundredths of a SUI. Mainnet has not been tried.
 
 ## Deploying to NEAR
 
@@ -116,6 +119,8 @@ What to know:
 - **It spends NEAR** from the signing account. `web4-deploy` prints an estimate and asks `Continue?` before uploading. With `--yes` it does not ask.
 - **`--deploy-contract` overwrites the account's contract.** Use an account that exists only for this site, such as a sub-account. jbbjuno asks for a typed `yes`.
 - **The first run downloads the tool**, about 150 MB, into npm's cache.
+- **The first deploy prints two scary lines that are fine.** On an account with no contract yet, the upload shows `Failure ... Cannot find contract code` a couple of times. That is how NEARFS stores the files; the deploy carries on, installs the contract and ends with `Visit your website at:`. web4-deploy also prints a `deprecated` warning about its own code. Also fine.
+- **Tested on testnet**, first deploy and an update (Dec 7, 2026). Mainnet has not been tried.
 - **Files only.** Datastore, auth and functions stay in your Juno Satellite, if you have one.
 - **The address depends on a gateway.** `near.page` is run by the web4 project, not by this fork.
 - **Not available to the ask layer.** The AI cannot suggest a NEAR deploy.
