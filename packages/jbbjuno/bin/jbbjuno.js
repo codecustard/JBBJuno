@@ -1,7 +1,14 @@
 #!/usr/bin/env node
 
 import { spawn, spawnSync } from 'node:child_process';
-import { mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs';
+import {
+	appendFileSync,
+	mkdirSync,
+	readFileSync,
+	readdirSync,
+	statSync,
+	writeFileSync
+} from 'node:fs';
 import { createRequire } from 'node:module';
 import { homedir } from 'node:os';
 import { dirname, join } from 'node:path';
@@ -39,6 +46,29 @@ const runJuno = (args) => {
 			console.error(`Could not start juno: ${error.message}`);
 			resolve(1);
 		});
+	});
+};
+
+// Runs juno and keeps what it printed, for filing. Only for commands that ask no questions.
+const captureJuno = (args) => {
+	const entry = findJuno();
+
+	if (entry === null) {
+		return Promise.resolve({ code: 1, text: '' });
+	}
+
+	return new Promise((done) => {
+		const child = spawn(process.execPath, [entry, ...args], {
+			stdio: ['ignore', 'pipe', 'inherit'],
+			env: { ...process.env, NO_COLOR: '1' }
+		});
+		let text = '';
+		child.stdout.on('data', (chunk) => (text += chunk));
+		child.on('exit', (code) =>
+			// eslint-disable-next-line no-control-regex
+			done({ code: code ?? 1, text: text.replace(/\x1b\[[0-9;]*[A-Za-z]/g, '') })
+		);
+		child.on('error', () => done({ code: 1, text: '' }));
 	});
 };
 
@@ -114,7 +144,14 @@ const io = {
 	hasBinary,
 	runBinary,
 	listFiles,
-	writeText
+	writeText,
+	appendText: (path, text) => {
+		mkdirSync(dirname(path), { recursive: true });
+		appendFileSync(path, text);
+	},
+	captureJuno,
+	mtimeMs: (path) => stat(path)?.mtimeMs ?? 0,
+	now: () => new Date()
 };
 
 process.exitCode = await main({ argv: process.argv.slice(2), env: process.env, io });

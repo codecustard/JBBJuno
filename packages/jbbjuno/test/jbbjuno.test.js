@@ -3,9 +3,11 @@ import { test } from 'node:test';
 import { isDangerous, rejectReason } from '../src/commands.js';
 import { parseAnswer } from '../src/convert.js';
 import { main } from '../src/main.js';
+import { CHECKS } from '../src/pulse.js';
 
 // A fake terminal: records what was printed and what would have been run.
-const fakeIo = ({ answer = null, said = true, isTTY = true, files = {} } = {}) => {
+const fakeIo = ({ answer = null, said = true, isTTY = true, files: given = {} } = {}) => {
+	const files = { ...given };
 	const io = {
 		printed: [],
 		ran: [],
@@ -31,6 +33,17 @@ const fakeIo = ({ answer = null, said = true, isTTY = true, files = {} } = {}) =
 			Object.keys(io.files)
 				.filter((file) => file.startsWith(`${root}/`))
 				.map((file) => file.slice(root.length + 1)),
+		mtimeMs: (path) => io.mtimes?.[path] ?? 0,
+		clock: '2026-12-07T10:00:00.000Z',
+		now: () => new Date(io.clock),
+		appendText: (path, text) => {
+			io.files[path] = (io.files[path] ?? '') + text;
+		},
+		captured: [],
+		captureJuno: async (args) => {
+			io.captured.push(args);
+			return { code: 0, text: `output of ${args[0]}\n` };
+		},
 		written: {},
 		writeText: (path, text) => {
 			io.written[path] = text;
@@ -558,4 +571,250 @@ test('the answer parser keeps file contents exactly and tolerates missing notes'
 	});
 	assert.deepEqual(files, [{ path: 'sources/a.move', content: 'line 1\n\n  line 3\n' }]);
 	assert.equal(notes, '');
+});
+
+const LOG = '/proj/.jbbjuno/deploys.jsonl';
+
+test('a deploy that worked leaves a receipt, a failed one does not', async () => {
+	const io = fakeIo({
+		files: { ...site, '/proj/dist/ws-resources.json': '{"object_id":"0xabc"}' }
+	});
+	await main({ argv: ['walrus', 'deploy', '-y', '-e', '3'], env: {}, io });
+	const [entry] = io.files[LOG].trim()
+		.split('\n')
+		.map((line) => JSON.parse(line));
+	assert.deepEqual(entry, {
+		at: '2026-12-07T10:00:00.000Z',
+		host: 'walrus',
+		network: 'testnet',
+		directory: 'dist',
+		epochs: '3',
+		site: '0xabc'
+	});
+	assert.match(io.printed.join('\n'), /RECEIPT/);
+	assert.match(io.printed.join('\n'), /jbbjuno's cut: \$0\.00/);
+
+	const failed = fakeIo({ files: site });
+	failed.runBinary = async () => 1;
+	assert.equal(await main({ argv: ['walrus', 'deploy', '-y'], env: {}, io: failed }), 1);
+	assert.equal(failed.files[LOG], undefined);
+	assert.doesNotMatch(failed.printed.join('\n'), /RECEIPT/);
+});
+
+test('a receipt that cannot be filed does not fail the deploy', async () => {
+	const io = fakeIo({ files: site });
+	io.appendText = () => {
+		throw new Error('read-only disk');
+	};
+	assert.equal(await main({ argv: ['walrus', 'deploy', '-y'], env: {}, io }), 0);
+	assert.match(io.printed.join('\n'), /not on file/);
+});
+
+test('near deploys are on the receipt list too', async () => {
+	const io = fakeIo({ files: nearSite });
+	await main({ argv: ['near', 'deploy', '-a', 'me.testnet', '-y'], env: {}, io });
+	await main({ argv: ['receipts'], env: {}, io });
+	const text = io.printed.join('\n');
+	assert.match(text, /1 deploy on file/);
+	assert.match(text, /NEAR web4 \(testnet\)/);
+	assert.match(text, /https:\/\/me\.testnet\.page/);
+
+	const empty = fakeIo();
+	assert.equal(await main({ argv: ['receipts'], env: {}, io: empty }), 0);
+	assert.match(empty.printed.join('\n'), /No receipts/);
+});
+
+const walrusLog = (entries) => ({
+	[LOG]: entries.map((entry) => JSON.stringify({ host: 'walrus', ...entry })).join('\n') + '\n'
+});
+
+test('walrus status gives the early date, not the hopeful one', async () => {
+	const io = fakeIo({
+		files: walrusLog([
+			{ at: '2026-12-01T10:00:00.000Z', network: 'testnet', directory: 'old', epochs: '2' },
+			{ at: '2026-12-01T10:00:00.000Z', network: 'testnet', directory: 'dist', epochs: '5' },
+			{ at: '2026-12-06T10:00:00.000Z', network: 'testnet', directory: 'dist', epochs: '10' },
+			{ at: '2026-11-01T00:00:00.000Z', network: 'mainnet', directory: 'dist', epochs: '2' },
+			{ at: '2026-12-06T12:00:00.000Z', network: 'testnet', directory: 'soon', epochs: '2' }
+		])
+	});
+	assert.equal(await main({ argv: ['is', 'the', 'walrus', 'hungry?'], env: {}, io }), 0);
+	const text = io.printed.join('\n');
+	// old: 2 testnet epochs from Dec 1 → between Dec 2 and Dec 3; it is Dec 7.
+	assert.match(text, /STARVED {3}expired\n {4}old on testnet/);
+	// dist/testnet: only the latest deploy counts. 10 epochs from Dec 6 → earliest Dec 15.
+	assert.match(text, /FED {7}at least 8 days left\n {4}dist on testnet/);
+	assert.match(text, /expires between 2026-12-15 and 2026-12-16/);
+	// dist/mainnet: 2 epochs of 14 days from Nov 1 → between Nov 15 and Nov 29.
+	assert.match(text, /STARVED {3}expired\n {4}dist on mainnet/);
+	// soon: 2 epochs from Dec 6 12:00 → earliest Dec 7 12:00, two hours away.
+	assert.match(text, /PECKISH {3}less than a day left\n {4}soon on testnet/);
+	assert.match(text, /feed it: {2}jbbjuno walrus deploy dist -n testnet -e 10/);
+	assert.deepEqual(io.built, []);
+});
+
+test('walrus status in the uncertain window says it may have expired', async () => {
+	const io = fakeIo({
+		files: walrusLog([
+			{ at: '2026-12-05T12:00:00.000Z', network: 'testnet', directory: 'dist', epochs: '2' }
+		])
+	});
+	await main({ argv: ['walrus', 'status'], env: {}, io });
+	assert.match(io.printed.join('\n'), /HUNGRY {4}may already have expired/);
+
+	const none = fakeIo();
+	assert.equal(await main({ argv: ['walrus', 'status'], env: {}, io: none }), 0);
+	assert.match(none.printed.join('\n'), /No Walrus deploys on file/);
+});
+
+// A juno whose snapshot download really leaves a file behind.
+const downloads = (io) => {
+	const file = '/proj/.snapshots/0x01/chunk-0';
+
+	io.runJuno = async (args) => {
+		io.ran.push(args);
+
+		if (args[1] === 'download') {
+			io.files[file] = 'data';
+			io.mtimes = { [file]: (io.mtimes?.[file] ?? 0) + 1 };
+		}
+
+		return 0;
+	};
+
+	return io;
+};
+
+const upstream =
+	(overrides = {}) =>
+	async (url) => {
+		if (url in overrides) {
+			return overrides[url]();
+		}
+
+		const data = url.includes('registry.npmjs.org')
+			? { version: '0.15.6' }
+			: url.includes('cdn.juno.build')
+				? { satellites: ['0.2.1'] }
+				: url.includes('hub.docker.com')
+					? { last_updated: '2026-05-01T00:00:00Z' }
+					: url.includes('api.github.com')
+						? { archived: false, pushed_at: '2026-06-02T00:00:00Z' }
+						: {};
+
+		return {
+			ok: true,
+			status: 200,
+			headers: {
+				get: () =>
+					url.includes('juno.build') && !url.includes('cdn') ? 'text/html' : 'application/json'
+			},
+			json: async () => data
+		};
+	};
+
+test('pulse reports everything alive when it is', async () => {
+	const io = fakeIo();
+	io.fetch = upstream();
+	assert.equal(await main({ argv: ['is', 'it', 'dead', 'yet'], env: {}, io }), 0);
+	const text = io.printed.join('\n');
+	assert.equal((text.match(/ALIVE/g) ?? []).length, CHECKS.length);
+	assert.match(text, /Not dead yet\. Everything upstream still answers\./);
+	assert.match(text, /latest Satellite 0\.2\.1/);
+	assert.deepEqual(io.ran, []);
+});
+
+test('pulse tells gone, changed and unknown apart', async () => {
+	const io = fakeIo();
+	io.fetch = upstream({
+		'https://console.juno.build': () => ({ ok: false, status: 404 }),
+		'https://juno.build': () => {
+			throw new Error('timeout');
+		},
+		'https://registry.npmjs.org/@junobuild%2fcli/latest': () => ({
+			ok: true,
+			status: 200,
+			headers: { get: () => 'application/json' },
+			json: async () => ({ version: '0.15.6', deprecated: 'no longer maintained' })
+		}),
+		'https://api.github.com/repos/junobuild/juno': () => ({
+			ok: true,
+			status: 200,
+			headers: { get: () => 'application/json' },
+			json: async () => ({ archived: true, pushed_at: '2026-06-02T00:00:00Z' })
+		})
+	});
+	await main({ argv: ['pulse'], env: {}, io });
+	const text = io.printed.join('\n');
+	assert.match(text, /GONE {5}Hosted Console/);
+	assert.match(text, /\?\?\? {6}Docs site .* no answer/);
+	assert.match(text, /CHANGED {2}CLI on npm .* marked deprecated/);
+	assert.match(text, /CHANGED {2}Source repository .* archived/);
+	assert.match(text, /1 piece is gone/);
+
+	const json = fakeIo();
+	json.fetch = upstream();
+	await main({ argv: ['pulse', '--json'], env: {}, io: json });
+	assert.equal(JSON.parse(json.printed.join('')).results.length, CHECKS.length);
+});
+
+test('pulse blames the connection when nothing answers', async () => {
+	const io = fakeIo();
+	await main({ argv: ['pulse'], env: {}, io });
+	assert.match(io.printed.join('\n'), /more likely your connection/);
+});
+
+test('backup downloads, then files the config and who you are', async () => {
+	const io = downloads(fakeIo({ files: { '/proj/juno.config.ts': 'export default {}' } }));
+	assert.equal(await main({ argv: ['save', 'everything'], env: {}, io }), 0);
+	assert.deepEqual(io.ran, [['snapshot', 'download', '--target', 'satellite']]);
+	assert.deepEqual(io.captured, [['whoami'], ['status']]);
+	const folder = '/proj/jbbjuno-backup/2026-12-07-100000';
+	assert.deepEqual(Object.keys(io.written).sort(), [
+		`${folder}/README.md`,
+		`${folder}/juno.config.ts`,
+		`${folder}/status.txt`,
+		`${folder}/whoami.txt`
+	]);
+	assert.match(io.written[`${folder}/README.md`], /snapshot upload --target satellite/);
+});
+
+test('backup --fresh snapshots first and passes the options on', async () => {
+	const io = downloads(fakeIo());
+	await main({ argv: ['backup', '--fresh', '-t', 'o', '--mode', 'staging'], env: {}, io });
+	assert.deepEqual(io.ran, [
+		['snapshot', 'create', '--target', 'orbiter', '--mode', 'staging'],
+		['snapshot', 'download', '--target', 'orbiter', '--mode', 'staging']
+	]);
+	assert.deepEqual(io.captured, [
+		['whoami', '--mode', 'staging'],
+		['status', '--mode', 'staging']
+	]);
+});
+
+test('backup writes nothing when the download fails, and never restores', async () => {
+	const io = fakeIo();
+	io.runJuno = async (args) => {
+		io.ran.push(args);
+		return 1;
+	};
+	assert.equal(await main({ argv: ['backup'], env: {}, io }), 1);
+	assert.deepEqual(io.written, {});
+	assert.match(io.printed.join('\n'), /backup --fresh/);
+
+	// The real CLI exits 0 for "No config file found". Nothing arrived, so it is not a backup.
+	const quiet = fakeIo({ files: { '/proj/.snapshots/0x01/chunk-0': 'old' } });
+	assert.equal(await main({ argv: ['backup'], env: {}, io: quiet }), 1);
+	assert.deepEqual(quiet.written, {});
+	assert.deepEqual(quiet.captured, []);
+	assert.doesNotMatch(quiet.printed.join('\n'), /Saved/);
+
+	// Downloading the same snapshot again still counts: the files are rewritten.
+	const again = downloads(fakeIo({ files: { '/proj/.snapshots/0x01/chunk-0': 'old' } }));
+	assert.equal(await main({ argv: ['backup'], env: {}, io: again }), 0);
+
+	const bad = fakeIo();
+	assert.equal(await main({ argv: ['backup', '--target', 'everything'], env: {}, io: bad }), 1);
+	assert.equal(await main({ argv: ['backup', '--restore'], env: {}, io: bad }), 1);
+	assert.deepEqual(bad.ran, []);
 });

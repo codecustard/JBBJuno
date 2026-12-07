@@ -5,6 +5,7 @@
 // move with it: a frontend deployed here still talks to its Satellite on ICP, if it has one.
 
 import { resolve } from 'node:path';
+import { readLog, record } from './log.js';
 import { NO_SITE, findDirectory } from './site-dir.js';
 
 const NETWORKS = ['testnet', 'mainnet'];
@@ -15,6 +16,7 @@ export const WALRUS_HELP = [
 	'jbbjuno walrus: put a built static site on Walrus Sites (Sui)',
 	'',
 	'  jbbjuno walrus deploy [directory] [options]',
+	'  jbbjuno walrus status       when do the sites deployed from this folder expire?',
 	'',
 	'Options:',
 	'  -n, --network <name>   testnet (default) or mainnet',
@@ -194,10 +196,74 @@ const deploy = async ({ args, io, confirmed }) => {
 	const code = await io.runBinary('site-builder', command);
 
 	if (code === 0) {
+		const site = io
+			.readText(resolve(io.cwd, directory, 'ws-resources.json'))
+			?.match(/"object_id"\s*:\s*"(0x[0-9a-fA-F]+)"/)?.[1];
+
 		io.out(`\n${AFTER[network]}`);
+		record({
+			io,
+			entry: { host: 'walrus', network, directory, epochs, ...(site ? { site } : {}) }
+		});
 	}
 
 	return code;
+};
+
+const DAY_MS = 86_400_000;
+const day = (ms) => new Date(ms).toISOString().slice(0, 10);
+
+// Storage is bought in whole epochs and the one in progress counts as the first, so the real
+// lifetime is somewhere between (epochs - 1) and epochs. Both ends are shown; the early one decides.
+const status = ({ io }) => {
+	const latest = new Map();
+
+	for (const entry of readLog(io)) {
+		if (entry.host === 'walrus') {
+			latest.set(`${entry.network} ${entry.directory}`, entry);
+		}
+	}
+
+	if (latest.size === 0) {
+		io.out(
+			'No Walrus deploys on file for this folder. I only know about deploys made from here with jbbjuno 0.2.0 or later.'
+		);
+		return 0;
+	}
+
+	const now = io.now().getTime();
+	const out = ['Is the walrus hungry?', ''];
+
+	for (const { at, network, directory, epochs, site } of latest.values()) {
+		const count = epochs === 'max' ? MAX_EPOCHS : Number(epochs);
+		const start = Date.parse(at);
+		const earliest = start + (count - 1) * EPOCH_DAYS[network] * DAY_MS;
+		const last = start + count * EPOCH_DAYS[network] * DAY_MS;
+		const left = Math.floor((earliest - now) / DAY_MS);
+		const mood =
+			now >= last
+				? 'STARVED   expired'
+				: now >= earliest
+					? 'HUNGRY    may already have expired'
+					: left <= 2
+						? `PECKISH   ${left === 0 ? 'less than a day' : `at least ${left} day${left === 1 ? '' : 's'}`} left`
+						: `FED       at least ${left} days left`;
+
+		out.push(
+			`  ${mood}`,
+			`    ${directory} on ${network}${site ? `, site ${site}` : ''}`,
+			`    deployed ${day(start)} for ${count} epoch${count === 1 ? '' : 's'}: expires between ${day(earliest)} and ${day(last)}`,
+			`    feed it:  jbbjuno walrus deploy ${directory} -n ${network} -e ${epochs}`,
+			''
+		);
+	}
+
+	out.push(
+		'These dates are worked out from the deploy log, not read from the network. Deploys made elsewhere, or extended by hand, are not in it.'
+	);
+	io.out(out.join('\n'));
+
+	return 0;
 };
 
 export const walrus = async ({ args, io, confirmed = false }) => {
@@ -210,6 +276,10 @@ export const walrus = async ({ args, io, confirmed = false }) => {
 
 	if (sub === 'deploy') {
 		return await deploy({ args: rest, io, confirmed });
+	}
+
+	if (sub === 'status') {
+		return status({ io });
 	}
 
 	if (!io.hasBinary('site-builder')) {

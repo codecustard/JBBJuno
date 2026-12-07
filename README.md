@@ -51,7 +51,7 @@ No servers to manage. Zero. Not one. I counted. No infrastructure to babysit. No
 
 Eight. Entire. Services.
 
-**8 services · 6 modules · 10 shortcuts · 1 license · 0 servers · $0.00**
+**8 services · 6 modules · 13 shortcuts · 1 license · 0 servers · $0.00**
 
 - 🔑 Authentication · [Read the docs →](https://juno.build/docs/build/authentication)
 - 📦 Datastore · [Read the docs →](https://juno.build/docs/build/datastore)
@@ -180,20 +180,23 @@ Then do not read one. The `jbbjuno` command works three ways. Three. In one comm
 
 **1. The regular way.** Every `juno` command, passed straight through. `jbbjuno hosting deploy`. Boring. Reliable.
 
-**2. The cheeky way.** Ten fixed phrases. No AI. Each one is exactly one real command.
+**2. The cheeky way.** Thirteen fixed phrases. No AI. Each one is exactly one real command.
 
-| Say this                  | It runs                  |
-| ------------------------- | ------------------------ |
-| `jbbjuno make werk`       | `juno emulator start`    |
-| `jbbjuno no more werk`    | `juno emulator stop`     |
-| `jbbjuno ship it`         | `juno hosting deploy`    |
-| `jbbjuno ship brain`      | `juno functions publish` |
-| `jbbjuno wat`             | `juno status`            |
-| `jbbjuno who dis`         | `juno whoami`            |
-| `jbbjuno let me in`       | `juno login`             |
-| `jbbjuno open sesame`     | `juno open`              |
-| `jbbjuno save game`       | `juno snapshot create`   |
-| `jbbjuno feed the walrus` | `jbbjuno walrus deploy`  |
+| Say this                       | It runs                  |
+| ------------------------------ | ------------------------ |
+| `jbbjuno make werk`            | `juno emulator start`    |
+| `jbbjuno no more werk`         | `juno emulator stop`     |
+| `jbbjuno ship it`              | `juno hosting deploy`    |
+| `jbbjuno ship brain`           | `juno functions publish` |
+| `jbbjuno wat`                  | `juno status`            |
+| `jbbjuno who dis`              | `juno whoami`            |
+| `jbbjuno let me in`            | `juno login`             |
+| `jbbjuno open sesame`          | `juno open`              |
+| `jbbjuno save game`            | `juno snapshot create`   |
+| `jbbjuno feed the walrus`      | `jbbjuno walrus deploy`  |
+| `jbbjuno is the walrus hungry` | `jbbjuno walrus status`  |
+| `jbbjuno is it dead yet`       | `jbbjuno pulse`          |
+| `jbbjuno save everything`      | `jbbjuno backup`         |
 
 **3. The just-ask way.** Type anything else. A model answers with one real command. You see it. You approve it. Then it runs.
 
@@ -290,6 +293,26 @@ It tells you which files it will read, which model they go to and where the draf
 - **Untested against a real model so far.** The plumbing is tested; the quality of a real translation is not. Tell me how it goes.
 
 [Read the convert part of the command guide →](./packages/jbbjuno/README.md#converting-motoko)
+
+###### NEW IN 0.2.0
+
+## Is it dead yet?
+
+You were going to ask. Now there is a command.
+
+```bash
+jbbjuno is it dead yet        # asks upstream's 8 public addresses if they still answer
+jbbjuno save everything       # downloads a snapshot and files your config beside it
+jbbjuno is the walrus hungry  # says when your Walrus sites expire
+jbbjuno receipts              # what you deployed from this folder, and when
+```
+
+- **`pulse`** prints `ALIVE`, `CHANGED`, `GONE` or `???` for the hosted Console, the docs, the module downloads, the npm packages, the emulator image and the source repository. Read-only. Answering is not the same as maintained.
+- **`backup`** runs the real `juno snapshot download`, then copies your config and who you are signed in as into a dated folder, with a note on how to put it back. It never restores or deletes. Not yet run against a real Satellite: check `.snapshots/` yourself the first time.
+- **Receipts** are printed after every Walrus or NEAR deploy that worked, and kept in `.jbbjuno/deploys.jsonl`. No keys. No prices. jbbjuno's cut: $0.00.
+- **`walrus status`** reads those receipts and counts down to the earliest date each site could expire, because Walrus storage runs out quietly.
+
+[Read the guide →](./packages/jbbjuno/README.md#keeping-an-eye-on-things)
 
 ###### THE BUNDLE
 

@@ -5,6 +5,7 @@
 // Files only: datastore, auth and functions are Juno Satellite features and do not move with it.
 
 import { join } from 'node:path';
+import { record } from './log.js';
 import { NO_SITE, findDirectory } from './site-dir.js';
 
 // Pinned, so everyone runs the version this wrapper was written against.
@@ -199,7 +200,16 @@ const deploy = async ({ args, env, io }) => {
 		}
 	}
 
-	return await io.runBinary('npx', command);
+	const code = await io.runBinary('npx', command);
+
+	if (code === 0) {
+		record({
+			io,
+			entry: { host: 'near', network, directory, account, ...(url ? { site: url } : {}) }
+		});
+	}
+
+	return code;
 };
 
 export const near = async ({ args, env, io }) => {

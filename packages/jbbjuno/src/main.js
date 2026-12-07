@@ -5,10 +5,13 @@
 //   3. Anything else            → a model suggests one real command, you approve it, then it runs.
 
 import { askAI, pickProvider } from './ai.js';
+import { backup } from './backup.js';
 import { PASSTHROUGH, isDangerous, rejectReason } from './commands.js';
 import { convert } from './convert.js';
+import { receipts } from './log.js';
 import { near } from './near.js';
-import { findShortcut, shortcutsText } from './shortcuts.js';
+import { pulse } from './pulse.js';
+import { OWN, findShortcut, shortcutsText } from './shortcuts.js';
 import { walrus } from './walrus.js';
 
 const BANNER = [
@@ -23,6 +26,10 @@ const BANNER = [
 	'  jbbjuno walrus deploy      put a built static site on Walrus Sites (Sui)',
 	'  jbbjuno near deploy        put a built static site on NEAR (web4)',
 	'  jbbjuno convert            first-draft translation of Motoko to Sui Move or NEAR',
+	'  jbbjuno pulse              is upstream Juno still answering?',
+	'  jbbjuno backup             download a snapshot and file your config beside it',
+	'  jbbjuno walrus status      when do your Walrus sites expire?',
+	'  jbbjuno receipts           what you deployed from this folder, and when',
 	''
 ].join('\n');
 
@@ -39,11 +46,27 @@ const POLITE = new Set(['pls', 'plz', 'please', 'ai', 'ask']);
 
 const show = (args) => `jbbjuno ${args.join(' ')}`;
 
-// `walrus` is jbbjuno's own command. Everything else belongs to juno.
-const run = async ({ args, io, confirmed = false }) =>
-	args[0] === 'walrus'
-		? await walrus({ args: args.slice(1), io, confirmed })
-		: await io.runJuno(args);
+// jbbjuno's own commands. Everything else belongs to juno.
+const run = async ({ args, env, io, confirmed = false }) => {
+	const [first, ...rest] = args;
+
+	switch (first) {
+		case 'walrus':
+			return await walrus({ args: rest, io, confirmed });
+		case 'near':
+			return await near({ args: rest, env, io });
+		case 'convert':
+			return await convert({ args: rest, env, io });
+		case 'pulse':
+			return await pulse({ args: rest, io });
+		case 'backup':
+			return await backup({ args: rest, io });
+		case 'receipts':
+			return await receipts({ io });
+		default:
+			return await io.runJuno(args);
+	}
+};
 
 const askLayer = async ({ words, env, io }) => {
 	const sentence = (POLITE.has(words[0]?.toLowerCase()) ? words.slice(1) : words).join(' ').trim();
@@ -120,7 +143,7 @@ const askLayer = async ({ words, env, io }) => {
 		return 0;
 	}
 
-	return await run({ args, io, confirmed: true });
+	return await run({ args, env, io, confirmed: true });
 };
 
 export const main = async ({ argv, env, io }) => {
@@ -141,19 +164,11 @@ export const main = async ({ argv, env, io }) => {
 
 	if (shortcut !== null) {
 		io.out(`→ ${show(shortcut)}`);
-		return await run({ args: shortcut, io });
+		return await run({ args: shortcut, env, io });
 	}
 
-	if (first === 'walrus') {
-		return await run({ args: argv, io });
-	}
-
-	if (first === 'near') {
-		return await near({ args: argv.slice(1), env, io });
-	}
-
-	if (first === 'convert') {
-		return await convert({ args: argv.slice(1), env, io });
+	if (OWN.has(first)) {
+		return await run({ args: argv, env, io });
 	}
 
 	// Real commands and bare flags go to juno untouched.

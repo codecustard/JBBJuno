@@ -17,18 +17,21 @@ jbbjuno hosting deploy
 
 **2. Shortcuts.** Fixed phrases. No AI. Each one is exactly one real command.
 
-| Say this                  | It runs                  |
-| ------------------------- | ------------------------ |
-| `jbbjuno make werk`       | `juno emulator start`    |
-| `jbbjuno no more werk`    | `juno emulator stop`     |
-| `jbbjuno ship it`         | `juno hosting deploy`    |
-| `jbbjuno ship brain`      | `juno functions publish` |
-| `jbbjuno wat`             | `juno status`            |
-| `jbbjuno who dis`         | `juno whoami`            |
-| `jbbjuno let me in`       | `juno login`             |
-| `jbbjuno open sesame`     | `juno open`              |
-| `jbbjuno save game`       | `juno snapshot create`   |
-| `jbbjuno feed the walrus` | `jbbjuno walrus deploy`  |
+| Say this                       | It runs                  |
+| ------------------------------ | ------------------------ |
+| `jbbjuno make werk`            | `juno emulator start`    |
+| `jbbjuno no more werk`         | `juno emulator stop`     |
+| `jbbjuno ship it`              | `juno hosting deploy`    |
+| `jbbjuno ship brain`           | `juno functions publish` |
+| `jbbjuno wat`                  | `juno status`            |
+| `jbbjuno who dis`              | `juno whoami`            |
+| `jbbjuno let me in`            | `juno login`             |
+| `jbbjuno open sesame`          | `juno open`              |
+| `jbbjuno save game`            | `juno snapshot create`   |
+| `jbbjuno feed the walrus`      | `jbbjuno walrus deploy`  |
+| `jbbjuno is the walrus hungry` | `jbbjuno walrus status`  |
+| `jbbjuno is it dead yet`       | `jbbjuno pulse`          |
+| `jbbjuno save everything`      | `jbbjuno backup`         |
 
 `jbbjuno shortcuts` prints this list.
 
@@ -157,6 +160,62 @@ What to know:
 - **Your code is sent to the model.** To a provider's servers with an API key; nowhere with a local Ollama. The command says which before it sends.
 - **It only writes source files** (`.move`/`.toml` for Sui, `.rs`/`.toml` for NEAR) inside the new folder. It never overwrites, compiles or deploys.
 - **Model:** the one from [Plugging in the AI](#plugging-in-the-ai). With an Anthropic key it defaults to `claude-sonnet-5-5` for this command. `JBBJUNO_CONVERT_MODEL` overrides it for convert only.
+
+## Keeping an eye on things
+
+Four small commands, new in 0.2.0. None of them spends anything.
+
+### `jbbjuno pulse` · is it dead yet?
+
+Asks eight public addresses whether upstream Juno still answers: the hosted Console, the docs site, the module downloads that upgrades need, the three npm packages, the emulator image and the source repository. Prints `ALIVE`, `CHANGED` (deprecated on npm, or archived), `GONE` or `???` for each.
+
+```bash
+jbbjuno pulse
+jbbjuno pulse --json   # for scripts
+```
+
+Read-only. Answering is not the same as maintained: upstream is deprecated either way. This tells you which pieces you can still lean on today.
+
+### `jbbjuno backup` · save everything
+
+Puts a copy of a module on your own disk in one go.
+
+```bash
+jbbjuno backup                       # the Satellite
+jbbjuno backup --target orbiter      # or mission-control
+jbbjuno backup --fresh               # take a new snapshot first
+```
+
+1. With `--fresh`, runs `juno snapshot create`. That replaces the snapshot the module holds now; the CLI asks first.
+2. Runs `juno snapshot download`, which writes to `.snapshots/` in the current folder.
+3. Copies `juno.config.*` and the output of `juno whoami` and `juno status` into `jbbjuno-backup/<date>/`, with a note on how to put it back.
+
+It only reads and downloads. It checks that files really arrived in `.snapshots/` before saying "Saved", because the CLI can exit cleanly without downloading anything. Not covered: your identity keys, and the other modules.
+
+**Not yet run against a real Satellite.** The failure path is tested against the real CLI; a successful download is not. Check `.snapshots/` yourself the first time.
+
+### Receipts
+
+After every Walrus or NEAR deploy that worked, jbbjuno prints a receipt and adds one line to `.jbbjuno/deploys.jsonl` in the project folder: when, which host and network, which folder, and the site ID or address. `jbbjuno receipts` lists them.
+
+The file holds no keys and no prices (jbbjuno does not see what the tools charge). Commit it or ignore it, as you like.
+
+### `jbbjuno walrus status` · is the walrus hungry?
+
+Walrus storage expires quietly. This reads the receipts and says how long each site has left.
+
+```bash
+jbbjuno walrus status
+```
+
+```
+  FED       at least 8 days left
+    dist on testnet, site 0x1eb8…
+    deployed 2026-12-06 for 10 epochs: expires between 2026-12-15 and 2026-12-16
+    feed it:  jbbjuno walrus deploy dist -n testnet -e 10
+```
+
+Storage is bought in whole epochs and the one in progress counts as the first, so the real lifetime is between one epoch less and the full amount. It shows both dates and counts down to the early one. The dates come from the receipts, not from the network: deploys made elsewhere, before 0.2.0, or extended by hand are not in it.
 
 ## Plugging in the AI
 
